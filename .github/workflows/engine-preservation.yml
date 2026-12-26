@@ -63,6 +63,10 @@ jobs:
         run: npm run test:lab-browser
         env:
           BROWSER: ${{ matrix.engine }}
+      - name: Tournament commentary, gesture and timing journeys
+        run: npm run test:tournament-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
