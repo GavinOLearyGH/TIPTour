@@ -1,28 +1,35 @@
 # TIPTour — The Tour Career
 
-**V0.1A — Engine Preservation** · The Irish Par · TIPGames — Play the Game
+**V0.1B — The Tour Career** · The Irish Par · TIPGames — Play the Game
 
 Entertainment first. Learning through play. Better golf as an outcome.
 
-TIPTour is a new, independent career-management game experiment. Its foundation is the existing, verified TIPWars strategy simulation, not a replacement or rename of TIPWars. This milestone is intentionally headless: no new tour gameplay, player-facing preview, new save writes, live competition, or shared ecosystem activation.
+TIPTour is an independent career-management game experiment. Its foundation is the verified TIPWars strategy simulation, not a replacement or rename of TIPWars. The first playable preview offers eight fictional tournaments, three preparation days per event, eleven fictional rivals, virtual winnings, season points and a persistent golfer. Continue into a new season after the final event.
 
-## Verification
+Preview: https://gavinolearygh.github.io/TIPTour/ (deployment gated on regression and browser verification).
 
-- Original TIPWars app: [V0.26.3, pinned source](https://github.com/GavinOLearyGH/TIPWars/tree/bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a)
-- TIPTour extracted engine: **0.1.0**, original default simulation rules **0.25.0**, all 13 original rule versions retained.
-- TIPCore **0.7.0**, Golf Symbol Library **1.0.0** pinned and manifest-verified; use is presentation-only in a later UI.
-- Local acceptance: original 134/134 tests; extracted 119/119 (114 original regressions + 5 new gates); exact independent-source replay of 312 campaigns / 34,605 transitions / 11,232 championship holes.
+## Architecture and verification
 
-Read the [Engine Preservation report](docs/v0.1a-engine-preservation.md) for scope, pins, reproduction, detailed coverage and remaining release gates.
+- Original TIPWars V0.26.3: [pinned source](https://github.com/GavinOLearyGH/TIPWars/tree/bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a).
+- Extracted engine 0.1.0, original default simulation rules 0.25.0 and all 13 original rule versions unchanged.
+- TIPCore 0.7.0, Golf Symbol Library 1.0.0, Design System 1.1.0: pinned presentation-only files.
+- V0.1A acceptance: original 134 tests; extracted 119 tests; exact replay of 312 campaigns / 34,605 transitions / 11,232 championship holes.
+- V0.1B: Tour orchestration, UI and isolated save `tiptour.career.v1`; no legacy save access, no shared registry or Activity Status/Daily Touch activation.
+
+Read [Engine Preservation](docs/v0.1a-engine-preservation.md) and [Tour Career](docs/v0.1b-tour-career.md) for exact pins, decisions and test evidence.
 
 ## Develop
 
-Node.js 20+; no dependency installation needed.
+Node.js 20+; no runtime dependencies.
 
 ```sh
 npm test
-npm run test:upstream-regressions
-npm run test:parity
+npm run build
+# Serve dist/ with a static HTTP server; browser testing uses a temporary server.
+npm install --no-save --no-package-lock --ignore-scripts playwright@1.55.0
+npx playwright install --with-deps chromium webkit
+npm run test:browser
+BROWSER=webkit npm run test:browser
 
 # Additional verification with independent pinned source checkouts:
 git clone https://github.com/GavinOLearyGH/TIPWars.git .reference/TIPWars
@@ -33,13 +40,11 @@ npm run test:source-parity
 node scripts/verify-tipcore.mjs
 ```
 
-The [public engine boundary](src/engine.mjs) is the only entry point for later career simulation. Keep the original rules unchanged and implement the Tour-owned orchestration separately. The phase is not a playable preview.
+The [public engine boundary](src/engine.mjs) exposes the unchanged engine. Career scheduling, rules and presentation are Tour-owned modules. The independent Pages workflow publishes only explicitly allowlisted preview files after passing source parity, regression and browser checks.
 
 ## Roadmap
 
-- V0.1A — Engine Preservation (this phase)
-- V0.1B — The Tour Career: eight fictional events, persistent golfer, results and season standings
+- V0.1A — Engine Preservation (verified)
+- V0.1B — The Tour Career (first playtest)
 - V0.1C — Career Engagement: decisions, tournament rhythm, financial balance and replay
 - V0.1D — Player Experience: mobile-first, Competition candidate theme, persistence, accessibility, ecosystem readiness
-
-GitHub Pages is the independent preview target for TIPTour after a playable implementation and approval. No Pages deployment or registry/Clubhouse activation in this phase.

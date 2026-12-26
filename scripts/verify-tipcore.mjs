@@ -19,6 +19,13 @@ for(const {path,sha256} of pin.files){
   assert.equal(manifest.sha256[path],sha256,path);
   assert.equal(createHash('sha256').update(readFileSync(resolve(root,'vendor/tipcore-0.7.0',path))).digest('hex'),sha256,path);
 }
+const designPin=JSON.parse(readFileSync(resolve(root,'vendor/tipcore-design-1.1.0/PIN.json'),'utf8'));
+assert.equal(designPin.sourceCommit,pin.sourceCommit);
+assert.equal(designPin.designSystemVersion,manifest.designSystemVersion);
+for(const {path,sha256} of designPin.files){
+  assert.equal(manifest.sha256[path],sha256,path);
+  assert.equal(createHash('sha256').update(readFileSync(resolve(root,'vendor/tipcore-design-1.1.0',path))).digest('hex'),sha256,path);
+}
 const registry=JSON.parse(readFileSync(resolve(dir,'registry/products.json'),'utf8'));
 assert.equal(registry.menuProductIds.length,9);
 assert.ok(!registry.menuProductIds.includes('tiptour'));
@@ -28,4 +35,4 @@ const daily=await import(pathToFileURL(resolve(dir,'daily-touch/1.1.0/event.mjs'
 assert.equal(activity.ACTIVITY_VERSION,'1.2.0');
 assert.ok(!activity.ACTIVITY_PRODUCTS.includes('tiptour'));
 assert.deepEqual(daily.activityTypesFor('tiptour'),[]);
-console.log('TIPCore 0.7.0 bundle hashes and inactive Tour registry / Activity Status / Daily Touch confirmed.');
+console.log('TIPCore 0.7.0 symbol/design/identity bundle hashes and inactive Tour registry / Activity Status / Daily Touch confirmed.');

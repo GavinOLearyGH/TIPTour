@@ -1,0 +1,26 @@
+import {cpSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const engine='vendor/tipwars-engine-0.1.0';
+const core='vendor/tipcore-0.7.0/golf-symbols/1.0.0';
+const design='vendor/tipcore-design-1.1.0';
+export const previewFiles=Object.freeze([
+  'index.html',...['app.mjs','career.mjs','career-storage.mjs','tour-calendar.mjs','tour-simulation.mjs','identity.mjs','engine.mjs','styles.css'].map(f=>'src/'+f),
+  ...JSON.parse(readFileSync(resolve(root,engine,'PIN.json'))).files.filter(f=>f.role==='simulation').map(f=>engine+'/'+f.path),
+  ...['catalog.mjs','index.mjs','vectors.mjs','symbols.css'].map(f=>core+'/'+f),
+  ...JSON.parse(readFileSync(resolve(root,design,'PIN.json'))).files.map(f=>design+'/'+f.path)
+]);
+export function buildPreview(destination=resolve(root,'dist')){
+  const target=resolve(destination);
+  // Only remove TIPTour's own generated output (tests use newly created temp directories).
+  if(target===root||root.startsWith(target+'/'))throw Error('Invalid preview output');
+  mkdirSync(target,{recursive:true});
+  for(const path of previewFiles){const dest=resolve(target,path);mkdirSync(dirname(dest),{recursive:true});cpSync(resolve(root,path),dest);}
+  writeFileSync(resolve(target,'.nojekyll'),'');
+  return target;
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  const dest=resolve(root,'dist');rmSync(dest,{recursive:true,force:true});buildPreview(dest);
+  console.log('Built TIPTour preview from '+previewFiles.length+' allowlisted files.');
+}

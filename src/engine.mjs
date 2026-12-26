@@ -8,4 +8,5 @@ export * as specialists from '../vendor/tipwars-engine-0.1.0/src/specialists.js'
 export * as tournament from '../vendor/tipwars-engine-0.1.0/src/championship.js';
 export * as courseLayouts from '../vendor/tipwars-engine-0.1.0/src/course-layouts.js';
 export * as externalEvents from '../vendor/tipwars-engine-0.1.0/src/external.js';
+export { simulateTournament, hashSeed, randomNext, confidenceAfter } from '../vendor/tipwars-engine-0.1.0/src/engine.js?v=0.25';
 export const EXTRACTED_ENGINE_VERSION = '0.1.0';

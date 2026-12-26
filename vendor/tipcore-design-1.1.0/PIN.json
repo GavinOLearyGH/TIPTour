@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "569e313b644cc4486080ccee0699d2e4a7da4121",
+  "designSystemVersion": "1.1.0",
+  "files": [
+    {
+      "path": "assets/identity/apple-touch-icon.png",
+      "sha256": "40bfb30f3794e0fe8fca7046b4994733fb22447b8396be6ed1ca4916dd0bf1bc"
+    },
+    {
+      "path": "assets/identity/favicon-32.png",
+      "sha256": "555a65fb961f5649ba11d61413bdfb350cba9089ac69ed501063a2380ae3b30b"
+    },
+    {
+      "path": "assets/identity/favicon-48.png",
+      "sha256": "ca1e12a9a51992a9dcca671af5f7c498d6e2eeb2fb06cc10d1726f3fbecc2c0b"
+    },
+    {
+      "path": "assets/identity/master-crest.png",
+      "sha256": "6762ea33f9edc230c98ba3f7c2d002d1f4b2020bbe19546a6e77003feb7d57d9"
+    },
+    {
+      "path": "design/focus.css",
+      "sha256": "6fb2bdeee39211446498d0c06cdbbee1d884b64306acf4c95072832f5952c608"
+    },
+    {
+      "path": "design/tokens.css",
+      "sha256": "7c551253f3a787c0f7f58a0c34be8371585a3cd640d4559fdec3a7d93c3883b9"
+    }
+  ]
+}
