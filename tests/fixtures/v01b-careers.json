@@ -1,0 +1,35 @@
+{
+  "source": "4146bfdc089b8b4bbe25bf874434cf25e0ff85ca",
+  "fixtures": [
+    {
+      "label": "existing new golfer",
+      "save": "{\"schema\":1,\"rules\":\"0.1B.0\",\"seed\":\"v01b-first-tee-compatibility\",\"name\":\"Rory O’Mara\",\"profile\":\"talent\",\"commands\":[]}",
+      "stateHash": "47a9455f8dab17c806f68af0f12d23961d460c99864bff2ecb56b2798db993f1"
+    },
+    {
+      "label": "mid-debut preparation",
+      "save": "{\"schema\":1,\"rules\":\"0.1B.0\",\"seed\":\"v01b-first-tee-compatibility\",\"name\":\"Rory O’Mara\",\"profile\":\"talent\",\"commands\":[{\"type\":\"activity\",\"id\":\"job\"},{\"type\":\"advance\"}]}",
+      "stateHash": "5bdb14aa5f0848257aa6a49e06d533b175bc815f9e91521eae3fe596fa2a74aa"
+    },
+    {
+      "label": "debut result",
+      "save": "{\"schema\":1,\"rules\":\"0.1B.0\",\"seed\":\"v01b-first-tee-compatibility\",\"name\":\"Rory O’Mara\",\"profile\":\"talent\",\"commands\":[{\"type\":\"activity\",\"id\":\"job\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"}]}",
+      "stateHash": "d9dd66541c61f6f2893e3b8556981d80243f72960ab066947b63b7279dc11506"
+    },
+    {
+      "label": "next tournament",
+      "save": "{\"schema\":1,\"rules\":\"0.1B.0\",\"seed\":\"v01b-first-tee-compatibility\",\"name\":\"Rory O’Mara\",\"profile\":\"talent\",\"commands\":[{\"type\":\"activity\",\"id\":\"job\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"}]}",
+      "stateHash": "cd069a619d3c0d854f6fd8236c5c0cd8076303d5094105a3a4502f8a675ebfa5"
+    },
+    {
+      "label": "season complete",
+      "save": "{\"schema\":1,\"rules\":\"0.1B.0\",\"seed\":\"v01b-first-tee-compatibility\",\"name\":\"Rory O’Mara\",\"profile\":\"talent\",\"commands\":[{\"type\":\"activity\",\"id\":\"job\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"}]}",
+      "stateHash": "9c23328ce8884d3cbd8fa4639fade591c32c9cb03d508fd67d85c4623092084a"
+    },
+    {
+      "label": "second season",
+      "save": "{\"schema\":1,\"rules\":\"0.1B.0\",\"seed\":\"v01b-first-tee-compatibility\",\"name\":\"Rory O’Mara\",\"profile\":\"talent\",\"commands\":[{\"type\":\"activity\",\"id\":\"job\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"continue\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"advance\"},{\"type\":\"newSeason\"}]}",
+      "stateHash": "6020306e8799508196d6045be284527311234c30f02c80937e6ddc65b38da45a"
+    }
+  ]
+}

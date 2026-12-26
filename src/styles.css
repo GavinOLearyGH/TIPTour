@@ -29,3 +29,36 @@ details{border:1px solid var(--tip-border-subtle);border-radius:10px;background:
 .app-footer{font-size:.76rem;color:var(--tip-muted);padding:18px 0 calc(14px + var(--tip-safe-bottom));display:grid;gap:3px;text-align:center;border-top:1px solid var(--tip-border-subtle)}
 @media(min-width:600px){.shell{padding:0 20px}.app-header{padding-top:20px}.hero{padding:20px}}@media(max-width:355px){.shell{padding:0 10px}.metric strong{font-size:1rem}.activity button{min-width:74px}.activity{padding:9px 7px}nav button{font-size:.72rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* V0.1C.1 — The First Tee. Presentation, never a simulation state. */
+.first-tee-intro{gap:16px}
+.first-tee-cover{overflow:hidden;border-radius:16px;border:1px solid #57513f;background:#252c28;position:relative}
+.first-tee-cover img{width:100%;height:clamp(176px,56vw,300px);display:block;object-fit:cover;object-position:50% 47%}
+.first-tee-cover-copy{position:relative;display:grid;gap:10px;padding:19px 17px 20px;background:linear-gradient(155deg,#29312c,#202522 85%)}
+.first-tee-cover-copy h1{font-size:clamp(1.95rem,8vw,2.6rem);max-width:19ch}
+.first-tee-cover-copy p,.intro-heading p{font-size:.95rem;color:var(--tip-muted);max-width:40ch}
+.intro-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--tip-surface);border:1px solid var(--tip-border-subtle);border-radius:12px;padding:12px 6px}
+.intro-status div{display:grid;gap:4px;text-align:center;min-width:0;padding:3px 4px;border-right:1px solid var(--tip-border-subtle)}
+.intro-status div:last-child{border-right:0}.intro-status span{color:var(--tip-muted);font-size:.74rem}
+.intro-status strong{font-size:1rem;line-height:1.3;overflow-wrap:anywhere}.intro-foot{text-align:center;padding:0 12px}
+.intro-top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.intro-top .compact{min-width:76px;padding:9px 13px}
+.intro-heading{display:grid;gap:6px}.intro-profile .profile-cash{color:var(--tip-action-primary);font-size:.79rem;font-weight:650;margin:5px 0 0 25px}
+.intro-profile .pstats{color:var(--tip-muted);line-height:1.6;font-size:.73rem}
+.mentor{display:grid;gap:11px;background:#28332f;border:1px solid #4b6155;border-radius:13px;padding:14px}
+.mentor-head{display:flex;align-items:center;gap:10px;min-width:0}
+.mentor-avatar{display:grid;place-items:center;background:#4a5d4f;border:1px solid #78917c;border-radius:50%;font-size:.82rem;letter-spacing:.02em;font-weight:750;width:44px;height:44px;flex:none;color:#fff}
+.mentor-head>div{display:grid;min-width:0;gap:2px}.mentor-head strong{font-size:.96rem}.mentor-head>div span{font-size:.76rem;line-height:1.35;color:#d0d9cf}
+.mentor p{line-height:1.55;font-size:.91rem;color:#e4eae3}
+.invitation-card{display:grid;gap:8px;border-color:#665a42}.invitation-card h2{font:700 1.48rem/1.15 var(--tip-font-display)}
+.invitation-card .facts{border-top:1px solid var(--tip-border-subtle);padding-top:12px;margin-top:4px;gap:9px}
+.first-goal{border-top:1px solid var(--tip-border-subtle);margin-top:4px;padding-top:11px;display:grid;gap:3px}.first-goal strong{color:var(--tip-action-primary);font-size:.83rem}.first-goal span{font-size:.87rem;color:var(--tip-muted)}
+.first-tee-guide,.debut-summary{display:grid;gap:7px;background:#28332f;border:1px solid #4b6155;border-radius:13px;padding:13px 14px}
+.guide-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.guide-top .eyebrow{font-size:.76rem;letter-spacing:.04em}
+.guide-steps{display:flex;flex:none;gap:4px}.guide-steps span{width:14px;height:5px;background:#5b665f;border-radius:4px}
+.guide-steps .done{background:var(--tip-success)}.guide-steps .active{background:var(--tip-action-primary)}
+.first-tee-guide p,.debut-summary p{font-size:.86rem;line-height:1.5;color:#dadeD9}
+.first-tee-guide .guide-note{padding-top:6px;border-top:1px solid #4b6155;color:var(--tip-action-primary)}
+.milestone-mark{color:var(--tip-success);font-weight:800;font-size:1.12rem}
+@media(max-width:355px){.intro-status strong{font-size:.88rem}.first-tee-cover-copy h1{font-size:1.85rem}.guide-top .eyebrow{font-size:.69rem}.guide-steps span{width:11px}}

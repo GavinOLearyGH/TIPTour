@@ -1,10 +1,10 @@
 # TIPTour — The Tour Career
 
-**V0.1B — The Tour Career** · The Irish Par · TIPGames — Play the Game
+**V0.1C.1 — The First Tee** · The Irish Par · TIPGames — Play the Game
 
 Entertainment first. Learning through play. Better golf as an outcome.
 
-TIPTour is an independent career-management game experiment. Its foundation is the verified TIPWars strategy simulation, not a replacement or rename of TIPWars. The first playable preview offers eight fictional tournaments, three preparation days per event, eleven fictional rivals, virtual winnings, season points and a persistent golfer. Continue into a new season after the final event.
+TIPTour is an independent career-management game experiment. Its foundation is the verified TIPWars strategy simulation, not a replacement or rename of TIPWars. The first playable preview offers eight fictional tournaments, three preparation days per event, eleven fictional rivals, virtual winnings, season points and a persistent golfer. Continue into a new season after the final event. V0.1C.1 introduces a narrative welcome, original playing-background stories, a fictional club professional, invitation and guided competitive debut. None alters the existing eight-event rules or saves.
 
 Preview: https://gavinolearygh.github.io/TIPTour/ (deployment gated on regression and browser verification).
 
@@ -16,7 +16,9 @@ Preview: https://gavinolearygh.github.io/TIPTour/ (deployment gated on regressio
 - V0.1A acceptance: original 134 tests; extracted 119 tests; exact replay of 312 campaigns / 34,605 transitions / 11,232 championship holes.
 - V0.1B: Tour orchestration, UI and isolated save `tiptour.career.v1`; no legacy save access, no shared registry or Activity Status/Daily Touch activation.
 
-Read [Engine Preservation](docs/v0.1a-engine-preservation.md) and [Tour Career](docs/v0.1b-tour-career.md) for exact pins, decisions and test evidence.
+- V0.1C.1: Presentation-only onboarding, 134 local tests, six exact V0.1B save replays and complete browser journeys.
+
+Read [Engine Preservation](docs/v0.1a-engine-preservation.md), [Tour Career](docs/v0.1b-tour-career.md) and [The First Tee](docs/v0.1c.1-first-tee.md) for exact pins, decisions and test evidence.
 
 ## Develop
 
@@ -46,5 +48,7 @@ The [public engine boundary](src/engine.mjs) exposes the unchanged engine. Caree
 
 - V0.1A — Engine Preservation (verified)
 - V0.1B — The Tour Career (first playtest)
-- V0.1C — Career Engagement: decisions, tournament rhythm, financial balance and replay
+- V0.1C.1 — The First Tee (onboarding and guided debut)
+- V0.1C.2 — Tournament Day (progressive competition presentation)
+- V0.1C.3 — The Rising Golfer (career engagement and milestones)
 - V0.1D — Player Experience: mobile-first, Competition candidate theme, persistence, accessibility, ecosystem readiness

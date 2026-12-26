@@ -3,10 +3,12 @@ import {CALENDAR,PREP_DAYS} from './tour-calendar.mjs';
 import {eventDetails,standings} from './tour-simulation.mjs';
 import {newCareer,applyCommand,prepDay,careerSummary,TOUR_START_BONUS} from './career.mjs';
 import {readCareer,commitCareer,resetCareer} from './career-storage.mjs';
+import {MENTOR,BACKGROUNDS,firstTeeStage,firstTeeAdvice,debutReflection} from './first-tee.mjs';
 import {renderGolfSymbol} from '../vendor/tipcore-0.7.0/golf-symbols/1.0.0/index.mjs';
 const main=document.querySelector('#main'),nav=document.querySelector('#navigation'),status=document.querySelector('#status');
 let storage;try{storage=window.localStorage}catch{storage={getItem(){throw Error('Storage unavailable')}}}
-let initial=readCareer(storage),career=initial.career,raw=initial.raw,sessionOnly=initial.status==='unavailable',invalid=initial.status==='invalid',view='tournament',filter='essentials';
+let initial=readCareer(storage),career=initial.career,raw=initial.raw,sessionOnly=initial.status==='unavailable',invalid=initial.status==='invalid',view='tournament',filter=firstTeeStage(career)==='preparation'?'suggested':'essentials';
+let introStep='welcome',draftCareer=null,draftName='',draftProfile='balanced',draftSeed=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const rel=n=>n===0?'E':n>0?'+'+n:String(n);
@@ -20,7 +22,7 @@ function save(next){if(!sessionOnly)raw=commitCareer(storage,next,raw);career=ne
 function update(command){
   try{
     const previous=career,oldView=view,next=applyCommand(career,command);save(next);
-    if(['advance','continue','newSeason'].includes(command.type)){view='tournament';filter='essentials';}
+    if(['advance','continue','newSeason'].includes(command.type)){view='tournament';filter=firstTeeStage(next)==='preparation'?'suggested':'essentials';}
     let message='';
     if(command.type==='activity'){
       const item=e.getActivity(previous.game,command.id);
@@ -39,13 +41,45 @@ function focusMain(){window.scrollTo(0,0);main.focus({preventScroll:true})}
 function rowBtn(id,focus,disabled,text='Select'){
   return `<button type="button" data-activity="${esc(id)}"${focus?' data-focus="'+esc(focus)+'"':''} ${disabled?'disabled':''} aria-label="${esc(text+' '+(e.getActivity(career.game,id)?.name||id)+(focus?' '+focus:''))}">${text}</button>`
 }
+function introButton(action,text,klass='primary full'){return `<button type="button" class="${klass}" data-intro="${action}">${text}</button>`}
+function mentorCard(message,heading='Your club professional'){
+  return `<section class="mentor" aria-label="Advice from ${MENTOR.name}"><div class="mentor-head"><span class="mentor-avatar" aria-hidden="true">EM</span><div><strong>${MENTOR.name}</strong><span>${heading} · ${MENTOR.club}</span></div></div><p>${esc(message)}</p></section>`;
+}
+function storageNotice(){return sessionOnly?'<div class="notice"><strong>Storage unavailable</strong>Play this session only. Closing or refreshing will lose progress.</div>':''}
 function onboarding(){
   if(invalid)return `<div class="stack"><h1>Career recovery</h1><p>Your existing TIPTour save could not be opened. It has not been erased or replaced.</p><button class="secondary" data-reset>Reset TIPTour career</button><p class="muted">Reset is permanent and affects only TIPTour.</p></div>`;
-  return `<div class="stack"><section class="panel hero"><h1>Build your golfer.<br>Shape your season.</h1><p>Prepare, compete and develop your game across eight fictional tournaments.</p><div class="facts"><div><b>8 tournaments</b><span>2 rounds per event</span></div><div><b>3 preparation days</b><span>Every decision matters</span></div></div></section>
-  ${sessionOnly?'<div class="notice"><strong>Storage unavailable</strong>Play this session only. Closing or refreshing will lose progress.</div>':''}
-  <form class="start-form" id="start-form"><div class="form-control"><label for="golfer">Golfer name</label><input id="golfer" name="golfer" maxlength="18" required autocomplete="off" placeholder="Your name"></div>
-  <fieldset><legend>Choose your starting profile</legend><div class="profile-grid">${e.STARTING_PROFILES.map((p,i)=>`<label class="profile"><input type="radio" name="profile" value="${p.id}" ${i===0?'checked':''}><strong>${p.name}</strong><p>${p.subtitle}</p><div class="pstats">${Object.entries(p.stats).map(([k,v])=>label(k)+' '+(v+TOUR_START_BONUS)).join(' · ')}</div></label>`).join('')}</div></fieldset>
-  <button type="submit" class="primary">${sessionOnly?'Start unsaved career':'Start career'}</button></form></div>`;
+  if(introStep==='welcome')return `<div class="stack first-tee-intro">
+    <section class="first-tee-cover"><img src="./assets/first-tee.webp" width="1100" height="619" alt="A golfer carrying a bag toward the first tee in the morning light" fetchpriority="high"><div class="first-tee-cover-copy"><span class="eyebrow gold">The First Tee</span><h1>Every golfer starts somewhere.</h1><p>A set of clubs, limited savings and a dream of playing professional golf. How far can you go?</p></div></section>
+    <div class="intro-status"><div><span>Career</span><strong>Amateur</strong></div><div><span>Standing</span><strong>Unranked</strong></div><div><span>Tour events</span><strong>0</strong></div></div>
+    ${storageNotice()}
+    ${introButton('create','Begin your journey')}
+    <p class="muted intro-foot">Start on a fictional eight-event local circuit. Your golfer develops with every decision.</p>
+    </div>`;
+  if(introStep==='identity')return `<div class="stack first-tee-intro"><div class="intro-top">${introButton('welcome','Back','secondary compact')}<span class="eyebrow gold">Create your golfer</span></div>
+    <section class="intro-heading"><h1>Who will you become?</h1><p>Choose a playing background. Each brings a different balance of ability and starting savings.</p></section>
+    ${storageNotice()}
+    <form class="start-form" id="start-form"><div class="form-control"><label for="golfer">Golfer name</label><input id="golfer" name="golfer" maxlength="18" required autocomplete="off" placeholder="Your name" value="${esc(draftName)}"></div>
+    <fieldset><legend>Playing background</legend><div class="profile-grid">${e.STARTING_PROFILES.map(p=>`<label class="profile intro-profile"><input type="radio" name="profile" value="${p.id}" ${p.id===draftProfile?'checked':''}><strong>${esc(p.name)}</strong><p>${esc(BACKGROUNDS[p.id])}</p><div class="profile-cash">Starting savings ${money(p.money)}</div><div class="pstats">${Object.entries(p.stats).map(([k,v])=>label(k)+' '+(v+TOUR_START_BONUS)).join(' · ')}</div></label>`).join('')}</div></fieldset>
+    <button type="submit" class="primary">Meet your club professional</button></form></div>`;
+  const c=draftCareer,g=c.game,event=eventDetails(c.seed,c.season,c.eventIndex);
+  return `<div class="stack first-tee-intro"><div class="intro-top">${introButton('edit','Back','secondary compact')}<span class="eyebrow gold">Your first opportunity</span></div>
+    <section class="panel hero"><span class="eyebrow gold">Welcome, ${esc(c.name)}</span><h1>You're invited.</h1><p>There's a place for you in the opening event of the local circuit.</p></section>
+    ${mentorCard("You've been working on your game, and I'd like to see you compete. The Brackenwood Open is your chance to put that preparation to the test. You have three days before you tee off. Make them count.")}
+    <section class="invitation-card panel"><span class="eyebrow gold">Competitive debut</span><h2>${event.name}</h2><p class="muted">${event.venue}</p><div class="facts"><div><span>Field</span><b>12 golfers</b></div><div><span>Format</span><b>2 rounds · 36 holes</b></div><div><span>Preparation</span><b>3 days</b></div><div><span>Entry fee</span><b>None</b></div></div><div class="first-goal"><strong>Your first goal</strong><span>Complete your debut, earn tour points and establish your standing.</span></div></section>
+    <div class="metrics">${metric('Savings',money(g.money))}${metric('Energy',Math.round(g.energy)+'%')}${metric('Rank','—')}</div>
+    ${storageNotice()}
+    ${introButton('accept',sessionOnly?'Accept invitation · unsaved':'Accept invitation')}
+    </div>`;
+}
+function debutGuide(c){
+  const advice=firstTeeAdvice(c);
+  if(!advice)return '';
+  return `<section class="first-tee-guide" aria-label="Debut preparation"><div class="guide-top"><span class="eyebrow gold">The First Tee · Day ${advice.day} of 3</span><div class="guide-steps" aria-label="Day ${advice.day} of 3">${[1,2,3].map(n=>`<span class="${n<advice.day?'done':n===advice.day?'active':''}"></span>`).join('')}</div></div>
+    <h2>${advice.title}</h2><p>${advice.copy}</p>${advice.note?`<p class="guide-note">${esc(advice.note)}</p>`:''}</section>`;
+}
+function debutSummary(c){
+  const reflection=debutReflection(c);if(!reflection)return '';
+  return `<section class="debut-summary panel"><div class="guide-top"><span class="eyebrow gold">Career milestone</span><span class="milestone-mark" aria-hidden="true">✓</span></div><h2>First tournament completed</h2><p>${esc(c.name)} · Your first ${reflection.points} tour points and ${money(reflection.prize)} in prize money.</p></section>${mentorCard(reflection.message,'After your first tournament')}`;
 }
 function eventProgress(c){return `<div class="event-progress" aria-label="${c.results.length} of 8 events complete">${CALENDAR.map((_,i)=>`<span class="${i<c.results.length?'done':i===c.eventIndex?'active':''}"></span>`).join('')}</div>`}
 function activityRow(a){
@@ -58,20 +92,22 @@ function activityRow(a){
 }
 function prepare(){
   const c=career,g=c.game,event=eventDetails(c.seed,c.season,c.eventIndex),day=prepDay(c),sharp=e.readiness.competitionSharpness(g),d=e.currentDecision(g);
-  const ids=['range','short','nine','gym','mobility','rest','job'];
+  const guide=firstTeeAdvice(c),ids=['range','short','nine','gym','mobility','rest','job'];
   const all=e.ACTIVITY_CATALOG.map(a=>e.getActivity(g,a.id)).filter(Boolean);
-  const shown=filter==='essentials'?ids.map(id=>all.find(a=>a.id===id)).filter(Boolean):filter==='offers'?all.filter(a=>a.special||a.deal):all;
+  const selectedIds=filter==='suggested'&&guide?guide.activities:filter==='essentials'?ids:null;
+  const shown=selectedIds?selectedIds.map(id=>all.find(a=>a.id===id)).filter(Boolean):filter==='offers'?all.filter(a=>a.special||a.deal):all;
   const news=g.market.external||g.market.event.id!=='none'&&g.market.event;
   return `<div class="stack"><section class="panel hero"><div class="hero-top"><span class="eyebrow gold">Season ${c.season} · Event ${c.eventIndex+1} of 8</span><span class="muted">Preparation ${day}/${PREP_DAYS}</span></div>${eventProgress(c)}
-    <h1>${event.name}</h1><p>${event.venue} · 36 holes · Par 144</p><div class="facts"><div><span>Course focus</span><b>${event.focus}</b></div><div><span>Outlook</span><b>${event.forecast}</b></div><div><span>Surface</span><b>${event.surface}</b></div><div><span>Next</span><b>${day===3?'Tournament day':'Preparation day '+(day+1)}</b></div></div></section>
+    <h1>${event.name}</h1><p>${guide?'Competitive debut · ':''}${event.venue} · 36 holes · Par 144</p><div class="facts"><div><span>Course focus</span><b>${event.focus}</b></div><div><span>Outlook</span><b>${event.forecast}</b></div><div><span>Surface</span><b>${event.surface}</b></div><div><span>Next</span><b>${day===3?'Tournament day':'Preparation day '+(day+1)}</b></div></div></section>
     <div class="metrics">${metric('Cash',money(g.money))}${metric('Time left',g.time+'h')}${metric('Energy',Math.round(g.energy)+'%')}</div>
     <div class="condition-strip"><span>Rating <b>${e.performanceRating(g)}</b></span><span>Fatigue <b>${Math.round(g.fatigue)}%</b></span><span>Sharpness <b>${sharp.level} · ${sharp.value}</b></span></div>
+    ${debutGuide(c)}
     ${news?`<div class="notice"><strong>${esc(news.title)}</strong>${esc(news.text||news.description)}</div>`:''}
     ${d&&!d.result?`<details><summary>Today's opportunity · ${esc(d.title)}</summary><div><p class="muted">${esc(d.description)}</p><div class="decision-options">${d.options.map(o=>{const reason=e.decisionAvailability(g,o.id);return `<button data-decision="${esc(o.id)}" type="button" ${reason?'disabled':''}>${esc(o.label)}<span>${esc(reason||o.description)}</span></button>`}).join('')}</div></div></details>`:''}
-    <div class="section-heading"><h2>Prepare your golfer</h2><span class="muted">${g.time} hours available</span></div>
-    <div class="tabs" aria-label="Activity filters">${[['essentials','Essentials'],['offers','Offers'],['all','All activities']].map(([id,text])=>`<button type="button" data-filter="${id}" aria-pressed="${filter===id}">${text}</button>`).join('')}</div>
+    <div class="section-heading"><h2>${guide?'Your preparation':'Prepare your golfer'}</h2><span class="muted">${g.time} hours available</span></div>
+    <div class="tabs" aria-label="Activity filters">${[[guide?'suggested':'essentials',guide?'Suggested':'Essentials'],['offers','Offers'],['all','All activities']].map(([id,text])=>`<button type="button" data-filter="${id}" aria-pressed="${filter===id}">${text}</button>`).join('')}</div>
     <div class="list">${shown.length?shown.map(activityRow).join(''):'<p class="muted">No special offers today. You can still choose regular preparation.</p>'}</div>
-    <div class="sticky-action">${command('advance',day===PREP_DAYS?'Play tournament':'Next preparation day')}<p>${day===PREP_DAYS?'Simulate two rounds with your current condition.':'Unused hours support recovery.'}</p></div>
+    <div class="sticky-action">${command('advance',day===PREP_DAYS?'Play tournament':'Next preparation day')}<p>${day===PREP_DAYS?(guide?'Your first competitive tournament awaits.':'Simulate two rounds with your current condition.'):'Unused hours support recovery.'}</p></div>
     </div>`;
 }
 function eventTable(result){return `<div class="table-wrap"><table aria-label="Tournament results"><thead><tr><th>Pos</th><th>Golfer</th><th class="num">R1</th><th class="num">R2</th><th class="num">Total</th><th class="num">Pts</th></tr></thead><tbody>${result.leaderboard.map(r=>`<tr class="${r.id==='player'?'me':''}"><td>${place(r)}</td><td class="name">${esc(r.name)}</td><td class="num">${r.first}</td><td class="num">${r.second}</td><td class="num">${rel(r.relative)}</td><td class="num">${r.points}</td></tr>`).join('')}</tbody></table></div>`}
@@ -79,6 +115,7 @@ function result(){
   const c=career,r=c.results.at(-1),p=r.leaderboard.find(x=>x.id==='player'),event=CALENDAR[r.eventIndex],rank=standings(c.results,c.name).find(x=>x.id==='player'),done=c.phase==='season-complete';
   return `<div class="stack"><section class="panel hero"><div class="hero-top"><span class="eyebrow gold">${done?'Season complete':'Tournament complete'}</span><span class="muted">Event ${r.eventIndex+1} of 8</span></div>${eventProgress(c)}<h1>${event.name}</h1><p>${p.place===1?'Tournament winner!':p.place<=3?'A podium finish.':'Your result is in.'} · ${p.score} strokes (${rel(p.relative)})</p>
     <div class="result-grid">${metric('Finish',place(p))}${metric('Prize',money(p.prize))}${metric('Tour points','+'+p.points)}</div></section>
+    ${debutSummary(c)}
     <div class="rounds">${metric('Round 1 · '+esc(r.conditions[0]),p.first+' ('+rel(p.first-r.player.holes.slice(0,18).reduce((a,h)=>a+h.par,0))+')')}${metric('Round 2 · '+esc(r.conditions[1]),p.second+' ('+rel(p.second-r.player.holes.slice(18).reduce((a,h)=>a+h.par,0))+')')}</div>
     <div class="panel"><div class="section-heading"><h2>Tour standing</h2><span class="gold">#${rank.rank} · ${rank.points} pts</span></div><p class="muted">Cash balance ${money(c.game.money)} · ${done?'8/8 events complete':c.results.length+'/8 events complete'}</p></div>
     ${done?`<section class="panel"><h2>Season ${c.season} complete</h2><p class="muted">Final rank #${rank.rank} · ${rank.wins} wins · ${money(rank.earnings)} in prize money. Carry your developing golfer into a new season.</p></section>`:''}
@@ -89,7 +126,7 @@ function result(){
 }
 function golfer(){
   const c=career,g=c.game,base=e.STARTING_PROFILES.find(p=>p.id===c.profile),summary=careerSummary(c),sharp=e.readiness.competitionSharpness(g);
-  return `<div class="stack"><section class="panel hero"><span class="eyebrow gold">My golfer · Season ${c.season}</span><h1>${esc(c.name)}</h1><p>${base.name} · Rating ${e.performanceRating(g)}</p></section>
+  return `<div class="stack"><section class="panel hero"><span class="eyebrow gold">My golfer · Season ${c.season}</span><h1>${esc(c.name)}</h1><p>${base.name} · Rating ${e.performanceRating(g)}</p><p class="muted">${summary.events===0?'Unranked · Preparing for your competitive debut':summary.events+' career '+(summary.events===1?'event':'events')+' completed'}</p></section>
   <div class="stat-grid">${Object.entries(g.stats).map(([k,v])=>`<div class="stat"><span>${label(k)}</span><strong>${v}</strong><span class="good">+${Math.round((v-base.stats[k]-TOUR_START_BONUS)*10)/10} career growth</span><div class="bar"><b style="width:${v}%"></b></div></div>`).join('')}</div>
   <div class="metrics">${metric('Cash',money(g.money))}${metric('Career wins',summary.wins)}${metric('Prize earnings',money(summary.earnings))}</div>
   <section class="panel stack"><h2>Readiness</h2><div class="facts">${[['Energy',g.energy+'%'],['Fatigue',g.fatigue+'%'],['Form',g.form],['Confidence',g.confidence],['Training load',g.trainingLoad],['Sharpness',sharp.level+' · '+sharp.value],['Course experience',e.courseExperience(g)+'/12'],['Equipment',g.equipment]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></section>
@@ -118,17 +155,23 @@ function render(){
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.view){view=b.dataset.view;render();focusMain();feedback('');}
+  if(b.dataset.intro){
+    const action=b.dataset.intro;
+    if(action==='accept'&&draftCareer){try{save(draftCareer);draftCareer=null;introStep='welcome';view='tournament';filter='suggested';render();focusMain();feedback(sessionOnly?'Session started without persistence.':'Invitation accepted. Your career is saved.');}catch(err){feedback(err.message,true)}return;}
+    if(action==='welcome'&&introStep==='identity'){const f=main.querySelector('#start-form');if(f){const data=new FormData(f);draftName=String(data.get('golfer')||'');draftProfile=String(data.get('profile')||'balanced')}}
+    if(action==='create'||action==='edit'){introStep='identity';}else if(action==='welcome'){introStep='welcome';}
+    render();focusMain();feedback('');
+  }else if(b.dataset.view){view=b.dataset.view;render();focusMain();feedback('');}
   else if(b.dataset.filter){filter=b.dataset.filter;const y=window.scrollY;render();window.scrollTo(0,y);main.querySelector('[data-filter="'+filter+'"]')?.focus({preventScroll:true});}
   else if(b.dataset.activity)update({type:'activity',id:b.dataset.activity,...(b.dataset.focus?{focus:b.dataset.focus}:{})});
   else if(b.dataset.decision)update({type:'decision',id:b.dataset.decision});
   else if(b.dataset.command)update({type:b.dataset.command});
   else if(b.hasAttribute('data-reset')&&window.confirm('Permanently reset this TIPTour career? This does not affect any other Irish Par product.')){
-    try{if(!sessionOnly)resetCareer(storage,raw);career=null;raw=null;invalid=false;view='tournament';render();focusMain();feedback('TIPTour career reset.');}catch(err){feedback(err.message,true);}
+    try{if(!sessionOnly)resetCareer(storage,raw);career=null;raw=null;invalid=false;view='tournament';filter='essentials';introStep='welcome';draftCareer=null;draftName='';draftProfile='balanced';draftSeed=null;render();focusMain();feedback('TIPTour career reset.');}catch(err){feedback(err.message,true);}
   }
 });
 document.addEventListener('submit',ev=>{
   if(ev.target.id!=='start-form')return;ev.preventDefault();const form=new FormData(ev.target);
-  try{const seed=crypto.randomUUID?.().replaceAll('-','')||Math.random().toString(36).slice(2);save(newCareer({name:String(form.get('golfer')).trim(),profile:String(form.get('profile')),seed}));render();focusMain();feedback(sessionOnly?'Session started without persistence.':'Your career is saved.');}catch(err){feedback(err.message,true)}
+  try{draftName=String(form.get('golfer')).trim();draftProfile=String(form.get('profile'));draftSeed??=crypto.randomUUID?.().replaceAll('-','')||Math.random().toString(36).slice(2);draftCareer=newCareer({name:draftName,profile:draftProfile,seed:draftSeed});introStep='invitation';render();focusMain();feedback('');}catch(err){feedback(err.message,true)}
 });
 render();
