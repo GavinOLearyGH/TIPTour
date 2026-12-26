@@ -1,0 +1,274 @@
+{
+  "engineVersion": "0.1.0",
+  "sourceRepository": "https://github.com/GavinOLearyGH/TIPWars",
+  "sourceCommit": "bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a",
+  "sourceAppVersion": "0.26.3",
+  "defaultRulesVersion": "0.25.0",
+  "ruleVersions": [
+    "0.5.0",
+    "0.8.0",
+    "0.9.0",
+    "0.10.0",
+    "0.14.0",
+    "0.17.0",
+    "0.18.0",
+    "0.19.0",
+    "0.20.0",
+    "0.21.0",
+    "0.23.0",
+    "0.24.0",
+    "0.25.0"
+  ],
+  "files": [
+    {
+      "path": "scripts/balance.mjs",
+      "sha256": "e146811bcce9f0508fafb34020ccb831f873457cfc00bf8cf2319d4b62defa3e",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/championship-balance.mjs",
+      "sha256": "0fef5973eba3d67aa16f083dd33a022de614a3e5a269af06ec183b1a4c46b3f0",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/compare-balance.mjs",
+      "sha256": "9015a76e879ead09cfbb9c8ea255cae9d7a643779daa9710740005f8f5d4ae11",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/conditions-balance.mjs",
+      "sha256": "4a21381f69208ee04a67bdd73081210b163e4233485830279bce9c6f6f072eab",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/consolidation-balance.mjs",
+      "sha256": "a3b8ee215e9dcd6a51eb62836c994531d456978ff27c09d1e57f78cd568a1510",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/consolidation-order.mjs",
+      "sha256": "01501e60e67d71d5d5785f60b5a6b09abf554892ad1ace76db63480fc852d726",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/course-experience-balance.mjs",
+      "sha256": "8d6bc1dfeb850591685c2d7b650edc51c1ba35b2062d4312c330390461e2c6af",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/readiness-balance.mjs",
+      "sha256": "de66a49035e87fb08d3b2eac673a8227100a48a1471841324c968a10da743f76",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/specialist-balance.mjs",
+      "sha256": "2754a54e4aadc6a71124a2cdf35e32fba2b9886c9adc60b910d83a02c37b91e9",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/specialist-fit.mjs",
+      "sha256": "f54a9507ac7104b4de0be82be51636015a3c4af734b86c0f4b824f22287c9868",
+      "role": "verification-only"
+    },
+    {
+      "path": "scripts/specialist-tradeoff.mjs",
+      "sha256": "194666be0456fc804f8e71f169b98ce17986ce356cedf8de3e5fe53f1c071344",
+      "role": "verification-only"
+    },
+    {
+      "path": "src/campaign-review.js",
+      "sha256": "4b36323c6eedcf6f8989941a337dd57f71831cd30d9eb6521b2de56228ed34b1",
+      "role": "diagnostics"
+    },
+    {
+      "path": "src/campaign.js",
+      "sha256": "4baaca71051d3204a5bcdcc3dacfdc25ee33cffdd6d30917b2a8e8b1ada84982",
+      "role": "simulation"
+    },
+    {
+      "path": "src/championship.js",
+      "sha256": "128738100f3e818172a105a952faa3aa523431a134aea9846c38298060140e08",
+      "role": "simulation"
+    },
+    {
+      "path": "src/conditions.js",
+      "sha256": "87ebc19e3f8c3640aa4aa357eb0cc9c6f73562b69f043965ecdfd0701ffebfcc",
+      "role": "simulation"
+    },
+    {
+      "path": "src/consolidation.js",
+      "sha256": "8a854e73150acd5f08228e5bada6e6c6af970de0e9bcce5de7784787c2912b61",
+      "role": "simulation"
+    },
+    {
+      "path": "src/course-layouts.js",
+      "sha256": "c4147cad96e1eebfbb6c33549c074b74ff0a4ca9c768702883d1b94f34a6307c",
+      "role": "simulation"
+    },
+    {
+      "path": "src/decision-feedback.js",
+      "sha256": "920881d52dcc70405c7b0565a1b87c74b6400f1a124d5ea48c74966e5e32b3d0",
+      "role": "diagnostics"
+    },
+    {
+      "path": "src/engine-v05.js",
+      "sha256": "07d552bd37bc3aebf04e55b4e5f0e9d6dd839f9d0de9e414efac6c3e2a55300f",
+      "role": "simulation"
+    },
+    {
+      "path": "src/engine.js",
+      "sha256": "5536851b91d69fb6bd155f12ba2c83592cea0aa80bb2893a135d15a14b7cbc8b",
+      "role": "simulation"
+    },
+    {
+      "path": "src/experience.js",
+      "sha256": "d1be85fb2fa8a78e833216aed84d110ca4291d6b89526d5a64ccd81dc34087d8",
+      "role": "diagnostics"
+    },
+    {
+      "path": "src/external.js",
+      "sha256": "078dbcff5b987a8ea66649ab1787200c21a49cbc0411be7fc29370efae8c5f6c",
+      "role": "simulation"
+    },
+    {
+      "path": "src/history.js",
+      "sha256": "5fbbe28e9d4eadbcba8a5a2c026363635498a52e48bf020a709588eb4949d6bb",
+      "role": "diagnostics"
+    },
+    {
+      "path": "src/market-view.js",
+      "sha256": "3b88bd208662378f1d833ede84da3460fe0d22e917a5f1d1607d2a11f21cdd66",
+      "role": "diagnostics"
+    },
+    {
+      "path": "src/opportunities.js",
+      "sha256": "e1d5a2fe39aab03d2021fbe45c29cb4366a92628d70e59322e3e4be71b1bb758",
+      "role": "simulation"
+    },
+    {
+      "path": "src/readiness.js",
+      "sha256": "da9cb46a5ab2231464d9ba2dd49c2613c953fe586ba031f3d4d4776aee0bb517",
+      "role": "simulation"
+    },
+    {
+      "path": "src/results-view.js",
+      "sha256": "2eb5afa7a24756ac0262dc12c463cc80dad5c9b35d3896310fed81f08f4aeb50",
+      "role": "diagnostics"
+    },
+    {
+      "path": "src/rules.js",
+      "sha256": "93f82e6d872db07112dbbd8cfee54e4fb22f5872974b3c64e4d10bb5cc9330e0",
+      "role": "simulation"
+    },
+    {
+      "path": "src/specialists.js",
+      "sha256": "b35ad2ec6061ffba7ba64696bcc07cf63ca73ddeb6f2f1cfd13d1bc239966fc9",
+      "role": "simulation"
+    },
+    {
+      "path": "src/weekly.js",
+      "sha256": "3cfe2a48780bb6beee54fb93730066d0c7bc271da8e349a0f1d4e243f46cda52",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/balance-v08.test.js",
+      "sha256": "4c16d5766c3007f4bade50721fbdca402579da1d98a3a9741a336d5fe2032e58",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/campaign-review.test.js",
+      "sha256": "11e75b1b8c5e13b77361942d0baa6d46d483aee6275fa330a47bffc5f26302d6",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/campaign.test.js",
+      "sha256": "92ea8a3e9b73f666a1b40ac9a44b64a8b9e5340b39d26e01fca6dba7c9ff8ffd",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/championship-v18.test.js",
+      "sha256": "5b548de19d2c25fa9c65629ac39243730af1f46a42fcc666259c15f6d6c1ae8b",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/championship.test.js",
+      "sha256": "f82da886d506bde7a2892ca399de0deecdc89d8d07646a529eafce7cf32eac1c",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/conditions-v19.test.js",
+      "sha256": "d9c25b69a09616b369ad51ceea6ab547d1cf641395f0f2182adb8b1fabef8c23",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/consolidation-v24.test.js",
+      "sha256": "50995bf05debf2230691fca25e232a427573f0f925577f282ac8f7bed4921535",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/course-experience-v23.test.js",
+      "sha256": "ac2c5b36e3c583f01ff69898c7161b6d3e5d7908dc4ba1bf1b48bd3bb1ea13fd",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/decision-feedback.test.js",
+      "sha256": "067fe964be84b61431f7c472bb22856a8cbbefe482a89270aaa65a3ec089f1d3",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/engine.test.js",
+      "sha256": "6290d735e0c48ded27aefa0d545dda780f50aa9b8a8506cd8b56e26bd0db14f8",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/experience.test.js",
+      "sha256": "e52cfef7326ad680bc41a663342f5508646eda5b6156f879a9494df625dd3ba9",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/history.test.js",
+      "sha256": "34794e29779b03d02bbafd2a424d56f44f792f1c089e3fffd2f4a414d21b99ad",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/market-view.test.js",
+      "sha256": "b5bda374f0a88eb96e277992809cd76c25890af20a6e16d91e7d4992d702448a",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/opportunities.test.js",
+      "sha256": "657d7003219d2d8d10377eca7b60900b28bccbb4ffb31b15dd68026e0b360749",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/pricing-v17.test.js",
+      "sha256": "70dc7f5ff001e3b6b4cc2f0b3e954d491c15ebe98849ffd2b1586f00aa59bac2",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/readiness-v25.test.js",
+      "sha256": "653e71de80e6672557b85c3d37dcccd5772f5809a8515ad57caa73f065893319",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/results-view.test.js",
+      "sha256": "9a0b186f05e992ccca1edac3f5bcdab8d4a34560b25ec0c85d6b38b7a752dab0",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/specialists-v20.test.js",
+      "sha256": "218008d4ba22f486157e1fd0d0eb0a7e0d770453d6af4d7e40775f64006db9ba",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/specialists-v21.test.js",
+      "sha256": "80f9bf1f3a3a9876968cdd765468930cc7a86311c30babbacf7bf84a47a03004",
+      "role": "verification-only"
+    },
+    {
+      "path": "tests/weekly.test.js",
+      "sha256": "9dd8d96150816cf354db41ab57162cd6747075a3f495235206f45088f9c45b89",
+      "role": "verification-only"
+    }
+  ]
+}

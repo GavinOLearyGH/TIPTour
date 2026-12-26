@@ -1,0 +1,39 @@
+name: TIPTour Engine Preservation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extracted regression and source-golden parity
+        run: npm test
+      - name: Checkout exact TIPWars baseline (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: GavinOLearyGH/TIPWars
+          ref: bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a
+          path: .reference/TIPWars
+          persist-credentials: false
+      - name: Pinned TIPWars original full unit suite
+        working-directory: .reference/TIPWars
+        run: npm test
+      - name: Source to extraction complete state parity
+        run: npm run test:source-parity
+      - name: Checkout exact TIPCore release (read-only)
+        uses: actions/checkout@v4
+        with:
+          repository: GavinOLearyGH/TIPCore
+          ref: 569e313b644cc4486080ccee0699d2e4a7da4121
+          path: .reference/TIPCore
+          persist-credentials: false
+      - name: Verify Golf Symbol Library manifest and registry boundary
+        run: node scripts/verify-tipcore.mjs
