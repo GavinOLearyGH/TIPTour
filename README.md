@@ -12,6 +12,8 @@ Career preview (unchanged): https://gavinolearygh.github.io/TIPTour/
 
 **V0.2B — The Tournament Experience:** [nine-hole featured-moments preview](https://gavinolearygh.github.io/TIPTour/tournament/). Follow actual progressive round commentary, pause for chances to influence the score, compare pull-and-release with timed strikes, and replay the same opponent field. V0.2A and V0.1C.1 remain independently available and unchanged. See [design and verification](docs/v0.2b-tournament-experience.md).
 
+**V0.2C — The Moment of Impact:** [independent shot and commentary preview](https://gavinolearygh.github.io/TIPTour/impact/). True variable shot power, a single impact sweep, shot-specific rhythm, visible carry and roll, and commentary driven by the evolving round. All earlier previews and saved careers remain unchanged. See [design and verification](docs/v0.2c-moment-of-impact.md).
+
 ## Architecture and verification
 
 - Original TIPWars V0.26.3: [pinned source](https://github.com/GavinOLearyGH/TIPWars/tree/bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a).
@@ -42,6 +44,9 @@ BROWSER=webkit npm run test:lab-browser
 npm run test:tournament-playtest
 npm run test:tournament-browser
 BROWSER=webkit npm run test:tournament-browser
+npm run test:impact-playtest
+npm run test:impact-browser
+BROWSER=webkit npm run test:impact-browser
 
 # Additional verification with independent pinned source checkouts:
 git clone https://github.com/GavinOLearyGH/TIPWars.git .reference/TIPWars
@@ -61,4 +66,5 @@ The [public engine boundary](src/engine.mjs) exposes the unchanged engine. Caree
 - V0.1C.1 — The First Tee (onboarding and guided debut)
 - V0.2A — The Playable Golfer (independent prototype, A/B playtest)
 - V0.2B — The Tournament Experience (nine-hole commentary and variable opportunities, matched-seed control comparison)
+- V0.2C — The Moment of Impact (independent variable-power / impact mechanics and contextual commentary)
 - Next: evaluate human playtests and refine the tournament rhythm before career development.

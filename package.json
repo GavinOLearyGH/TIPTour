@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.2.0-beta.0",
+  "version": "0.2.0-rc.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,6 +16,8 @@
     "test:lab-browser": "node scripts/lab-browser-test.mjs",
     "test:lab-playtest": "node scripts/lab-playtest.mjs",
     "test:tournament-browser": "node scripts/tournament-browser-test.mjs",
-    "test:tournament-playtest": "node scripts/tournament-playtest.mjs"
+    "test:tournament-playtest": "node scripts/tournament-playtest.mjs",
+    "test:impact-browser": "node scripts/impact-browser-test.mjs",
+    "test:impact-playtest": "node scripts/impact-playtest.mjs"
   }
 }

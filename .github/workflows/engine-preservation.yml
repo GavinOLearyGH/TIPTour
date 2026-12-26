@@ -67,6 +67,10 @@ jobs:
         run: npm run test:tournament-browser
         env:
           BROWSER: ${{ matrix.engine }}
+      - name: Moment of Impact swing and commentary journeys
+        run: npm run test:impact-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

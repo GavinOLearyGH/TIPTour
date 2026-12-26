@@ -6,6 +6,7 @@ const engine='vendor/tipwars-engine-0.1.0';
 const core='vendor/tipcore-0.7.0/golf-symbols/1.0.0';
 const design='vendor/tipcore-design-1.1.0';
 export const previewFiles=Object.freeze([
+  ...['index.html','style.css','app.mjs','shots.mjs','engine.mjs','commentary.mjs','map.mjs','feedback.mjs'].map(f=>'impact/'+f),
   ...['index.html','style.css','app.mjs','course.mjs','shots.mjs','engine.mjs','map.mjs'].map(f=>'tournament/'+f),
   ...['index.html','lab.css','app.mjs','course.mjs','engine.mjs','map.mjs'].map(f=>'lab/'+f),
   'index.html','assets/first-tee.webp',...['app.mjs','first-tee.mjs','career.mjs','career-storage.mjs','tour-calendar.mjs','tour-simulation.mjs','identity.mjs','engine.mjs','styles.css'].map(f=>'src/'+f),
