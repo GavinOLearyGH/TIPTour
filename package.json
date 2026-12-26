@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.1.2",
+  "version": "0.2.0-alpha.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,6 +12,8 @@
     "test:parity": "node scripts/parity.mjs verify",
     "test:source-parity": "node scripts/parity.mjs compare-source",
     "build": "node scripts/build-preview.mjs",
-    "test:browser": "node scripts/browser-test.mjs"
+    "test:browser": "node scripts/browser-test.mjs",
+    "test:lab-browser": "node scripts/lab-browser-test.mjs",
+    "test:lab-playtest": "node scripts/lab-playtest.mjs"
   }
 }

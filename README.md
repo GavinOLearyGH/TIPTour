@@ -6,7 +6,9 @@ Entertainment first. Learning through play. Better golf as an outcome.
 
 TIPTour is an independent career-management game experiment. Its foundation is the verified TIPWars strategy simulation, not a replacement or rename of TIPWars. The first playable preview offers eight fictional tournaments, three preparation days per event, eleven fictional rivals, virtual winnings, season points and a persistent golfer. Continue into a new season after the final event. V0.1C.1 introduces a narrative welcome, original playing-background stories, a fictional club professional, invitation and guided competitive debut. None alters the existing eight-event rules or saves.
 
-Preview: https://gavinolearygh.github.io/TIPTour/ (deployment gated on regression and browser verification).
+Career preview (unchanged): https://gavinolearygh.github.io/TIPTour/
+
+**V0.2A — The Playable Golfer:** [independent gameplay lab](https://gavinolearygh.github.io/TIPTour/lab/). Play the same three-hole fictional event in Full Round or Featured Moments mode. A new deterministic shot model, not the old TIPWars simulation, resolves aim, club, power, timing, golfer attributes, lie and wind. No career or ecosystem data is read or written. See [design and evidence](docs/v0.2a-playable-golfer.md).
 
 ## Architecture and verification
 
@@ -32,6 +34,9 @@ npm install --no-save --no-package-lock --ignore-scripts playwright@1.55.0
 npx playwright install --with-deps chromium webkit
 npm run test:browser
 BROWSER=webkit npm run test:browser
+npm run test:lab-playtest
+npm run test:lab-browser
+BROWSER=webkit npm run test:lab-browser
 
 # Additional verification with independent pinned source checkouts:
 git clone https://github.com/GavinOLearyGH/TIPWars.git .reference/TIPWars
@@ -49,6 +54,5 @@ The [public engine boundary](src/engine.mjs) exposes the unchanged engine. Caree
 - V0.1A — Engine Preservation (verified)
 - V0.1B — The Tour Career (first playtest)
 - V0.1C.1 — The First Tee (onboarding and guided debut)
-- V0.1C.2 — Tournament Day (progressive competition presentation)
-- V0.1C.3 — The Rising Golfer (career engagement and milestones)
-- V0.1D — Player Experience: mobile-first, Competition candidate theme, persistence, accessibility, ecosystem readiness
+- V0.2A — The Playable Golfer (independent prototype, A/B playtest)
+- V0.2B — Proposed: determine the preferred play rhythm and refine the controls before introducing career progression.
