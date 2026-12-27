@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.5E: Career Balance & Tournament Rhythm
+
+[Play the career balance preview](https://gavinolearygh.github.io/TIPTour/balance/). A season-wide consolidation curve, 36 approved practice-ball configurations and a context-sensitive Tournament Director preserve the familiar timing-only gameplay while changing preparation decisions and the rhythm of tournament moments. The existing eight-event schedule and courses remain intact; older saves are copied explicitly. [Architecture and verification](docs/v0.5e-career-balance.md).
+
 ## V0.5D: Playable Development
 
 [Play the development career](https://gavinolearygh.github.io/TIPTour/development/). Four three-ball skill sessions share the established TIP timing and shot model. Training performance determines the permanent gain, with the original costs, recovery, and career progression retained. Continue a V0.5C golfer with an explicit local copy; the original career stays available. [Architecture and verification](docs/v0.5d-playable-development.md).
