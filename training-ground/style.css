@@ -1,0 +1,7 @@
+@import url("../golfer-life/style.css");
+/* One extra line per playable discipline; no new drill picker or scroll gate. */
+.training .drill-name{color:#cbd8c5;font-size:.73rem;line-height:1.2;margin-top:2px}
+.coach-focus{display:flex;align-items:center;justify-content:space-between;gap:7px;background:#26392e;border:1px solid #465749;border-radius:8px;padding:7px 9px;font-size:.74rem}
+.coach-focus b{color:#d7bf83;flex-shrink:0}
+.coach-focus span{text-align:right;color:#e2e9dd}
+@media(max-height:650px){.training .drill-name{font-size:.69rem}.coach-focus{padding:5px 8px;font-size:.69rem}.compact-row.training{padding-block:5px;min-height:49px}}

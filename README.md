@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6D: The Training Ground
+
+[Play The Training Ground](https://gavinolearygh.github.io/TIPTour/training-ground/). Twelve distinct playable drills and a seeded Training Director keep practice varied across a career. Three balls, nine points, the familiar TIP swing, and existing energy, development and tournament rules. Explicitly copy an existing career without altering the source save. [Release notes and 25-season evidence](docs/v0.6d-training-ground.md).
+
 ## V0.6C: The Golfer’s Life
 
 [Play The Golfer’s Life](https://gavinolearygh.github.io/TIPTour/golfer-life/). Follow your golfer from age 16, develop club and coach relationships, choose optional specialist development or enhanced recovery, and read career-specific journal updates. Five live commentary entries, the pinned tournament director and familiar TIP swing remain central. Explicitly copy an existing career without overwriting it. [Release notes and 25-season evidence](docs/v0.6c-golfers-life.md).

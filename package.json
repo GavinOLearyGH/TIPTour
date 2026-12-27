@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.6.6-alpha.1",
+  "version": "0.6.7-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -51,6 +51,8 @@
     "test:career-ladder-playtest": "node scripts/career-ladder-playtest.mjs",
     "test:career-ladder-browser": "node scripts/career-ladder-browser-test.mjs",
     "test:golfer-life-playtest": "node scripts/golfer-life-playtest.mjs",
-    "test:golfer-life-browser": "node scripts/golfer-life-browser-test.mjs"
+    "test:golfer-life-browser": "node scripts/golfer-life-browser-test.mjs",
+    "test:training-ground-playtest": "node scripts/training-ground-playtest.mjs",
+    "test:training-ground-browser": "node scripts/training-ground-browser-test.mjs"
   }
 }
