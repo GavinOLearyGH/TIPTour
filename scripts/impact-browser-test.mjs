@@ -35,7 +35,13 @@ try{
  await page.getByRole('button',{name:'Quick pace'}).click();await page.getByRole('button',{name:'Resume',exact:true}).click();
  const take=page.getByRole('button',{name:'Take control',exact:true}),final=page.getByRole('table',{name:'Final scorecard'}),continueRound=page.getByRole('button',{name:'Continue round',exact:true});
  let first=true,touchTested=false,timingCancel=false,puttSeen=false,clubChanged=false,counts={gesture:0,timing:0},targets=new Set();
- const waitImpact=()=>page.waitForFunction(()=>{const v=Number(document.querySelector('#meter')?.dataset.impact);return v>=-.10&&v<=.10},{},{timeout:5000});
+ // Release as soon as the actual one-pass meter reaches the zone. A bounded
+ // upper test predicate can miss an entire display interval on a slower CI
+ // runner and then wait forever on a meter which intentionally never cycles.
+ const waitImpact=async()=>{
+  try{await page.waitForFunction(()=>Number(document.querySelector('#meter')?.dataset.impact)>=-.18,{}, {polling:10,timeout:5000});}
+  catch(error){const details=await page.locator('.execution').innerText();throw Error('Impact sweep did not advance: '+details,{cause:error});}
+ };
  async function playGesture(){
   const pad=page.locator('#pull-pad');await pad.scrollIntoViewIfNeeded();const rect=await pad.boundingBox(),target=Number(await pad.getAttribute('data-target'));
   assert.ok(rect&&target>0&&target<=1);targets.add(target.toFixed(2));const dy=Math.max(5,Math.round(target*104));
@@ -46,7 +52,8 @@ try{
    await waitImpact();await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();touchTested=true;
   }else{
    await page.mouse.move(rect.x+rect.width/2,rect.y+20);await page.mouse.down();await page.mouse.move(rect.x+rect.width/2,rect.y+20+dy,{steps:6});
-   await waitImpact();await page.mouse.up();
+   assert.ok(await pad.evaluate(el=>el.classList.contains('dragging')),'mouse draw not active');
+   assert.notEqual(await page.locator('#pull-read').innerText(),'Ready');await waitImpact();await page.mouse.up();
   }
  }
  async function playTiming(){
