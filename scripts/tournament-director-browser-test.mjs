@@ -66,7 +66,7 @@ try{
    if(count===0){await fit(320,530,'.swing-modal');await fit(390,650,'.swing-modal');await screenshot('swing-'+eventIndex);const pending=await snapshot();await action('cancel').click();assert.deepEqual(await snapshot(),pending);await action('swing').click()}
    await shot(count===0,eventIndex===1&&count===1);count++;const settled=await snapshot(),actual=m.currentRound(settled),x=actual.shots.at(-1);assert.deepEqual(x.after,play(live.course[live.index],live.hole,x.impact));
    if(count===1){await screenshot('shot-'+eventIndex);await page.reload();await page.locator('#outcome').waitFor();assert.deepEqual(await snapshot(),settled)}
-   await action('broadcast').click();if(eventIndex===1){await page.locator('.feed .your-shot').waitFor();seenManualFeed++;}
+   await action('broadcast').click();if(eventIndex===1){await page.locator('.feed .your-shot').filter({hasText:actual.events.at(-1).text}).last().waitFor();seenManualFeed++;}
   }
   await action('record').waitFor();const final=m.currentRound(await snapshot());assert.ok(final.field.every(f=>f.thru===3));assert.equal(final.moments,count);await screenshot('final-'+eventIndex);await action('record').click();await page.waitForURL('**/tournament-director/');const saved=await snapshot();
   assert.equal(saved.result.manual,count);assert.equal(saved.result.location,CLUB_CALENDAR[eventIndex].location);assert.deepEqual(saved.result.card.map(h=>h.holeId),CLUB_CALENDAR[eventIndex].holeIds);
