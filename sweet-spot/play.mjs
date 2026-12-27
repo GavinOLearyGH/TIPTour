@@ -62,7 +62,7 @@ function render(){
  const symbol=symbolForLie(spec.lie);
  if(symbol){const mark=renderGolfSymbol(symbol);document.getElementById('lie-symbol').append(mark)}
  stage=app.querySelector('.arena');scene=new Scene(document.getElementById('course'));observer=new ResizeObserver(()=>draw());observer.observe(stage);draw();
- if(mode==='result'&&tour)app.querySelector('[data-action=broadcast]')?.addEventListener('click',returnToCommentary);
+ if(mode==='result'&&tour)bindReturnToCommentary(app.querySelector('[data-action=broadcast]'));
 }
 function dims(){
  const rect=stage.getBoundingClientRect(),dock=document.getElementById('dock'),landscape=matchMedia('(orientation:landscape) and (max-height:500px)').matches;
@@ -139,12 +139,30 @@ function animate(before,resolved){
  }
  animation=requestAnimationFrame(step);
 }
-// One activation, one persisted resume. Do not wait for another stroke
-// before the commentary is visible; leave the shot's commentary beat readable.
-function returnToCommentary(event){
- event.preventDefault();event.stopPropagation();
- if(mode!=='result'||tour?.phase!=='settled')return;
- const button=event.currentTarget;if(button.disabled)return;
+// One activation, one persisted resume. Explicitly complete a stationary
+// touch on the result button; suppress its synthetic click. Native click
+// remains available for mouse, keyboard and assistive technology.
+function bindReturnToCommentary(button){
+ if(!button)return;
+ let pressed=null;
+ button.addEventListener('touchstart',event=>{
+  const t=event.changedTouches[0];
+  pressed=event.touches.length===1&&t?{id:t.identifier,x:t.clientX,y:t.clientY}:null;
+ },{passive:true});
+ button.addEventListener('touchcancel',()=>{pressed=null},{passive:true});
+ button.addEventListener('touchend',event=>{
+  const t=Array.from(event.changedTouches).find(t=>t.identifier===pressed?.id),p=pressed;pressed=null;
+  if(!t||!p||event.touches.length||Math.hypot(t.clientX-p.x,t.clientY-p.y)>24)return;
+  const b=button.getBoundingClientRect();
+  if(t.clientX<b.left||t.clientX>b.right||t.clientY<b.top||t.clientY>b.bottom)return;
+  event.preventDefault();event.stopPropagation();returnToCommentary(button);
+ },{passive:false});
+ button.addEventListener('click',event=>{
+  event.preventDefault();event.stopPropagation();returnToCommentary(button);
+ });
+}
+function returnToCommentary(button){
+ if(mode!=='result'||tour?.phase!=='settled'||button.disabled)return;
  button.disabled=true;
  try{applySaved('resume');paused=false;broadcast();say('Round commentary resumed. '+(tour.events.at(-1)?.text??''));}
  catch(err){fail(err)}

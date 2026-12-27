@@ -60,8 +60,9 @@ try{
   const settled=await snapshot(),r=m.currentRound(settled);assert.equal(r.phase,'settled');
   assert.equal(await action('broadcast').count(),1);
   const button=action('broadcast'),b=await button.boundingBox();assert.ok(b.y>=0&&b.y+b.height<=650+1);
+  await page.evaluate(()=>{window.returnEvents=[];for(const type of ['pointerdown','pointerup','touchstart','touchend','click'])document.addEventListener(type,e=>{window.returnEvents.push({type,target:e.target?.closest?.('button')?.dataset.action??e.target?.tagName})},{capture:true,once:true})});
   await button.tap(); // Single native touch activation, not a mouse click.
-  await page.locator('.commentary').waitFor({timeout:1000});assert.equal(await action('broadcast').count(),0);
+  try{await page.locator('.commentary').waitFor({timeout:1000})}catch(err){await screenshot(label+'-failure');console.error(label,await page.evaluate(()=>({events:window.returnEvents,body:document.querySelector('#app').innerText,announcement:document.querySelector('#announce').textContent})));throw err}assert.equal(await action('broadcast').count(),0);
   assert.equal(await page.locator('.feed .your-shot').filter({hasText:r.events.at(-1).text}).count(),1);
   assert.ok(await page.locator('.broadcast-head i.live').count());
   const after=await snapshot();assert.deepEqual(after.round.actions,[...settled.round.actions,'resume']);
