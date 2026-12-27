@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.5A.2: The TIP Rhythm
+
+[Play the independent TIP Rhythm preview](https://gavinolearygh.github.io/TIPTour/rhythm/). Verified TIPDaily cosine sweep, grab-start timing, lie-specific rhythms, wider development separation, a fixed gold zone, original course illustrations and TIP flag/symbol identity. No career or save changes. See [release evidence](docs/v0.5a.2-tip-rhythm.md).
+
 ## V0.5A.1: The Art of Timing
 
 [Play the independent Art of Timing preview](https://gavinolearygh.github.io/TIPTour/timing/). Original illustrated overhead world, fixed gold zone, timing-only swing modal and selectable practice/competition/championship pressure. Compare club amateur, regional and tour professional. The V0.5A playground and V0.4D career remain unchanged. See [release notes](docs/v0.5a.1-art-of-timing.md).

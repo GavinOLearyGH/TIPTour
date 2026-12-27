@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.5.0-alpha.2",
+  "version": "0.5.0-alpha.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -30,6 +30,8 @@
     "test:playground-browser": "node scripts/playground-browser-test.mjs",
     "test:playground-playtest": "node scripts/playground-playtest.mjs",
     "test:timing-playtest": "node scripts/timing-playtest.mjs",
-    "test:timing-browser": "node scripts/timing-browser-test.mjs"
+    "test:timing-browser": "node scripts/timing-browser-test.mjs",
+    "test:rhythm-playtest": "node scripts/rhythm-playtest.mjs",
+    "test:rhythm-browser": "node scripts/rhythm-browser-test.mjs"
   }
 }

@@ -26,6 +26,8 @@ jobs:
         run: npm run test:playground-playtest
       - name: Art of Timing profile and pressure playtest
         run: npm run test:timing-playtest
+      - name: TIP Rhythm shot-specific timing and contact playtest
+        run: npm run test:rhythm-playtest
       - name: Checkout exact TIPWars baseline (read-only)
         uses: actions/checkout@v4
         with:
@@ -170,6 +172,10 @@ jobs:
           BROWSER: ${{ matrix.engine }}
       - name: Art of Timing fixed zone, pressure, touch and illustrated holes
         run: npm run test:timing-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - name: TIP Rhythm reference sweep, pressure, terrain and release journeys
+        run: npm run test:rhythm-browser
         env:
           BROWSER: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
