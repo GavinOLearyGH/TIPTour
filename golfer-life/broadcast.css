@@ -1,0 +1,10 @@
+@import url("../career-ladder/broadcast.css");
+/* Five chronological entries. Keep the result/moment and action visible;
+   short screens can scroll the feed itself, not hide the player's action. */
+.broadcast .feed{max-height:none}
+.broadcast .news{min-height:0}
+@media(max-height:720px) and (orientation:portrait){
+ .broadcast .commentary .feed{max-height:clamp(120px,29dvh,220px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .broadcast .commentary .news{padding-block:5px}
+ .broadcast .live-moment{flex-shrink:0}
+}

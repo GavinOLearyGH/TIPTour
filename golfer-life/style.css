@@ -1,0 +1,8 @@
+@import url("../career-ladder/style.css");
+.life-plan{display:grid;gap:6px}
+.life-plan .row-body{min-width:0}
+.life-plan p{font-size:.80rem}
+.life-plan .row-action{min-width:78px}
+.life-spending .row{padding:5px 0}
+.identity-sub{line-height:1.25}
+@media(max-height:600px) and (orientation:portrait){.life-plan{padding:8px;gap:4px}.life-plan p{font-size:.73rem}}

@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6C: The Golfer’s Life
+
+[Play The Golfer’s Life](https://gavinolearygh.github.io/TIPTour/golfer-life/). Follow your golfer from age 16, develop club and coach relationships, choose optional specialist development or enhanced recovery, and read career-specific journal updates. Five live commentary entries, the pinned tournament director and familiar TIP swing remain central. Explicitly copy an existing career without overwriting it. [Release notes and 25-season evidence](docs/v0.6c-golfers-life.md).
+
 ## V0.6B: The Career Ladder
 
 [Play The Career Ladder](https://gavinolearygh.github.io/TIPTour/career-ladder/). Earn Elite Amateur qualification through the Regional Series, compete against a stronger original fictional field on twelve existing-course routes, and choose your next season. The Sweet Spot swing, Tournament Director, previous previews and saves remain intact. [Release notes and 25-season balance evidence](docs/v0.6b-career-ladder.md).
