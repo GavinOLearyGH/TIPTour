@@ -57,7 +57,7 @@ export function timingCycle(state,kind='approach'){
 }
 export function strikePosition(ms,cycle=1400){return -Math.cos(Math.max(0,ms)*Math.PI*2/cycle)}
 export const goldCrossingMs=cycle=>cycle*Math.asin(ZONES.gold)/Math.PI;
-export function grade(impact){const a=Math.abs(clamp(impact,-1,1));return a<=ZONES.gold?'gold':a<=ZONES.green?'green':a<=ZONES.amber?'amber':'red'}
+export function grade(impact,zones=ZONES){const a=Math.abs(clamp(impact,-1,1));return a<=zones.gold?'gold':a<=zones.green?'green':a<=zones.amber?'amber':'red'}
 export const contactLabel=(quality,impact)=>quality==='gold'?'Gold strike':quality==='green'?'Clean strike':quality==='amber'?(impact<0?'Early release':'Late release'):'Missed timing';
 export function armed(depth){return Number.isFinite(depth)&&depth>=PULL_ARM}
 const CUP=.18;
@@ -98,7 +98,7 @@ export function prepare(h,s){
  const goal=raw.lie==='bunker'?'Escape the bunker':type==='green'?'Find the green':type==='fairway'?'Find the fairway':'Advance to playable ground';
  return {...raw,target,aim:unit(sub(target,ball)),distance:distance(ball,target),pinDistance,goal,goalType:type,kind:timingKind(h,raw),cycle:timingCycle(s,timingKind(h,raw)),window:ZONES.gold};
 }
-function errorOf(impact){const a=Math.abs(impact);return a<=ZONES.gold?0:(a-ZONES.gold)/(1-ZONES.gold)}
+function errorOf(impact,zones){const a=Math.abs(impact);return a<=zones.gold?0:(a-zones.gold)/(1-zones.gold)}
 function groundPath(h,a,b,step=.25,bend=0,side=v(0,1)){
  const points=curve(a,b,side,bend,step),roll=[a];let pos=a,total=0,initial=lieAt(h,a);
  for(const p of points.slice(1)){
@@ -108,8 +108,8 @@ function groundPath(h,a,b,step=.25,bend=0,side=v(0,1)){
  }
  return {roll,finish:pos,rollDistance:total};
 }
-function putt(h,s,plan,impact){
- const e=errorOf(impact),dir=unit(sub(plan.target,s.ball)),side=v(-dir.y,dir.x),sign=Math.sign(impact),d=plan.distance;
+function putt(h,s,plan,impact,zones){
+ const e=errorOf(impact,zones),dir=unit(sub(plan.target,s.ball)),side=v(-dir.y,dir.x),sign=Math.sign(impact),d=plan.distance;
  // A calibrated, smooth ground path. Timing changes pace and start line;
  // slope shapes curvature. No distance input and no arbitrary success roll.
  const lateral=sign*(.22+Math.max(.85,d*.23)*e)*e*3.2;
@@ -128,8 +128,8 @@ function putt(h,s,plan,impact){
  }
  return {landing:s.ball,flight:[s.ball],roll,finish:final,holed,carry:0,rollDistance};
 }
-function fullShot(h,s,plan,impact){
- const e=errorOf(impact),sign=Math.sign(impact),d=plan.distance,dir=unit(sub(plan.target,s.ball)),side=v(-dir.y,dir.x);
+function fullShot(h,s,plan,impact,zones){
+ const e=errorOf(impact,zones),sign=Math.sign(impact),d=plan.distance,dir=unit(sub(plan.target,s.ball)),side=v(-dir.y,dir.x);
  // Gold executes the selected plan. Other releases produce longitudinal
  // and signed lateral errors; the mapped surface resolves the final lie.
  const wind=dot(h.wind,side),recovery=plan.kind==='bunker'||plan.kind==='rough',precision=plan.kind==='chip'||recovery;
@@ -156,10 +156,10 @@ function fullShot(h,s,plan,impact){
  }
  return {landing,flight,roll,finish,holed:false,carry:distance(s.ball,landing),rollDistance};
 }
-export function play(h,s,impact){
+export function play(h,s,impact,zones=ZONES){
  if(s.hole!==h.id||s.holed||s.pickedUp||!Number.isFinite(impact)||Math.abs(impact)>1.001)throw Error('Invalid timing stroke');
- const timing=clamp(impact,-1,1),plan=prepare(h,s),quality=grade(timing),path=plan.putting?putt(h,s,plan,timing):fullShot(h,s,plan,timing);
+ const timing=clamp(impact,-1,1),plan=prepare(h,s),quality=grade(timing,zones),path=plan.putting?putt(h,s,plan,timing,zones):fullShot(h,s,plan,timing,zones);
  const finalLie=lieAt(h,path.finish),penalty=hazard(finalLie)?1:0,ball=penalty?s.ball:path.finish;
- const last={...path,from:s.ball,club:plan.club.name,lie:finalLie,penalty,timing,quality,contact:plan.kind==='bunker'&&Math.abs(timing)>ZONES.amber?(timing<0?'Heavy contact':'Thin contact'):contactLabel(quality,timing),goal:plan.goal,goalType:plan.goalType,remaining:distance(ball,h.pin)};
+ const last={...path,from:s.ball,club:plan.club.name,lie:finalLie,penalty,timing,quality,contact:plan.kind==='bunker'&&Math.abs(timing)>zones.amber?(timing<0?'Heavy contact':'Thin contact'):contactLabel(quality,timing),goal:plan.goal,goalType:plan.goalType,remaining:distance(ball,h.pin)};
  return {...s,ball,strokes:s.strokes+1+penalty,holed:path.holed&&!penalty,last};
 }

@@ -214,6 +214,8 @@ function liveAdvance(r){
  if(selected)return offer(r,p,m,follow,forced);
  return replaceShot(r,{...round.advance({...r,manual:false}),manual:r.manual});
 }
+// Optional manual strike window; existing 3.1.0 actions keep default physics.
+export function manualRelease(r,impact,zones){return replaceShot(r,round.playOpportunity(r,impact,zones))}
 export function applyAction(r,a){
  if(r.director?.version!==DIRECTOR_VERSION)return prior.applyAction(r,a);
  if(a==='advance')return liveAdvance(r);

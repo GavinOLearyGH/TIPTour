@@ -38,9 +38,9 @@ export function exercise(c,index){
  if(lieAt(hole,state.ball)!==old.spec.lie)throw Error('Invalid practice variant lie');
  return {facility:old.facility,label,hole,state,spec};
 }
-export function outcome(c,index,impact){
+export function outcome(c,index,impact,zones){
  if(!c.training.recipe)return original.outcome(c,index,impact);
- const {hole,state,spec}=exercise(c,index),resolved=play(hole,state,impact),r=resolved.last;
+ const {hole,state,spec}=exercise(c,index),resolved=play(hole,state,impact,zones),r=resolved.last;
  const miss=distance(r.finish,spec.target),remaining=r.remaining,green=r.lie==='green',fair=r.lie==='fairway',skill=c.training.skill;
  let points=0;
  if(!r.penalty){

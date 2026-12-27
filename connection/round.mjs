@@ -37,8 +37,8 @@ function offer(r,follow=false){
  const title=type==='recovery'?'A chance to recover':type==='finish-putt'?'Finish the job':type==='opening'?'Set up your round':type==='closing'?'Make the closing hole count':p.putting?'A chance to score':'Find the green';
  return append({...r,phase:'opportunity',mainUsed:true,followUsed:r.followUsed||follow,moments:r.moments+1,opportunity:{type,title,goal:p.goal,detail:p.goal+' · '+distanceLabel(p.pinDistance,p.putting)}},title+'. '+p.goal+'.','moment');
 }
-function apply(r,impact,source){const h=r.course[r.index],next=play(h,r.hole,impact),shot={hole:h.id,before:r.hole,impact,source,after:next};return append({...r,hole:next,shots:[...r.shots,shot],phase:source==='manual'?'settled':'broadcast',opportunity:null},describe(next))}
-export function playOpportunity(r,impact){if(r.phase!=='opportunity'||!Number.isFinite(impact)||Math.abs(impact)>1)throw Error('Invalid release');return apply(r,impact,'manual')}
+function apply(r,impact,source,zones){const h=r.course[r.index],next=play(h,r.hole,impact,zones),shot={hole:h.id,before:r.hole,impact,source,after:next};return append({...r,hole:next,shots:[...r.shots,shot],phase:source==='manual'?'settled':'broadcast',opportunity:null},describe(next))}
+export function playOpportunity(r,impact,zones){if(r.phase!=='opportunity'||!Number.isFinite(impact)||Math.abs(impact)>1)throw Error('Invalid release');return apply(r,impact,'manual',zones)}
 export function resume(r){if(r.phase!=='settled')throw Error('No settled shot');return {...r,phase:'broadcast'}}
 export function advance(r){
  if(r.phase!=='broadcast')throw Error('Round is not advancing');

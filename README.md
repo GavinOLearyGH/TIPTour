@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6A.4: The Sweet Spot
+
+[Play The Sweet Spot](https://gavinolearygh.github.io/TIPTour/sweet-spot/). Narrower, earned strike windows for practice and competition, unchanged sweep speeds and course library, and a single native Return to commentary activation. Explicitly continue your existing golfer; the previous career and active strike rules are preserved. [Release notes and verification](docs/v0.6a4-sweet-spot.md).
+
 ## V0.6A.3: Season Rhythm & Competitive Balance
 
 [Play Season Rhythm](https://gavinolearygh.github.io/TIPTour/season-rhythm/). Eight varied three-hole routes, all 27 career holes across club and regional seasons, real course hazards and tempo, live club/season stakes, championship awards and clearer qualification. Existing careers can be copied explicitly; their current calendar and active round remain pinned. [Architecture and verification](docs/v0.6a3-season-rhythm.md).

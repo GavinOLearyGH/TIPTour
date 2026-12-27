@@ -1,0 +1,4 @@
+@import url("../season-rhythm/broadcast.css");
+
+/* Native activation stays above the course canvas; no overlay or hover gate. */
+.result [data-action="broadcast"]{touch-action:manipulation;position:relative;pointer-events:auto}
