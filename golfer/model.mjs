@@ -1,10 +1,10 @@
-// V0.4A career world. No changes to the earlier playable shot implementation.
+// V0.4B development loop. No changes to playable shot implementation.
 import {CALENDAR,eventAt} from '../career/calendar.mjs';
 import * as round from '../career/round.mjs';
 import {botPlan,seedValue} from '../impact/shots.mjs';
 import {standings,records} from '../career/model.mjs';
 export {CALENDAR,standings,records};
-export const VERSION='0.4A.0', SAVE_KEY='tiptour.golfer.v4a';
+export const VERSION='0.4B.0', SAVE_KEY='tiptour.golfer.v4a';
 export const SKILLS=[
  {id:'drive',name:'Long game',place:'Driving range',detail:'Build reliable distance off the tee.',symbol:'tee'},
  {id:'approach',name:'Approach play',place:'Approach area',detail:'Improve distance control and accuracy.',symbol:'green'},
@@ -18,7 +18,14 @@ export const BAG=[
  {id:'wedges',name:'Wedges',skill:'touch',starter:'Starter wedge',upgrade:'Control wedge',cost:100,bonus:3},
  {id:'putter',name:'Putter',skill:'putt',starter:'Starter putter',upgrade:'Balanced putter',cost:95,bonus:3}
 ];
-export const MAX_SESSIONS=2,REST_GAIN=28;
+// A validation bound, not a gameplay session quota: energy + one recovery bounds sessions.
+export const MAX_SESSIONS=10,REST_GAIN=28,ENERGY_RESERVE=15;
+const gearNames={driver:['Performance driver','Tour driver'],irons:['Forged irons','Tour irons'],wedges:['Precision wedge','Tour wedge'],putter:['Precision putter','Tour putter']};
+export function equipmentTiers(item){return [{tier:0,name:item.starter,cost:0,bonus:0,level:1},{tier:1,name:item.upgrade,cost:item.cost,bonus:item.bonus,level:1},{tier:2,name:gearNames[item.id][0],cost:item.cost+165,bonus:5,level:3},{tier:3,name:gearNames[item.id][1],cost:item.cost+430,bonus:7,level:5}]}
+export const equipped=(c,item)=>equipmentTiers(item)[c.bag[item.id]];
+export const nextUpgrade=(c,item)=>equipmentTiers(item)[c.bag[item.id]+1]??null;
+export const rewardXP=result=>result.place===1?30:result.place<=3?20:10;
+export function careerLevel(c){const xp=c.results.reduce((sum,r)=>sum+rewardXP(r),0),level=1+Math.floor(xp/100);return {level,xp,progress:xp%100,title:level>=5?'Established competitor':level>=3?'Rising golfer':level>=2?'Club golfer':'New golfer'}}
 const starting={drive:44,approach:42,touch:45,putt:48,craft:32};
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n)),r2=n=>Math.round(n*100)/100;
 export function createGolfer(name,seed){
@@ -28,12 +35,13 @@ export function createGolfer(name,seed){
 }
 export const ability=c=>Math.round(SKILLS.reduce((n,k)=>n+c.skills[k.id],0)/SKILLS.length);
 export const activeEvent=c=>eventAt(c.event,c.tier);
+export const coachingCost=c=>c.coach>=20?50:60;
 export const energyLabel=n=>n>=80?'Fresh':n>=55?'Ready':n>=30?'Tired':'Fatigued';
 export const tierLabel=t=>t==='regional'?'Regional Series':'Club Amateur Series';
 export function profile(c){
  const condition=(c.energy-80)*.13;
  const skills=Object.fromEntries(SKILLS.filter(k=>k.id!=='craft').map(k=>{
-  const item=BAG.find(b=>b.skill===k.id),bonus=item&&c.bag[item.id]?item.bonus:0;
+  const item=BAG.find(b=>b.skill===k.id),bonus=item?equipped(c,item).bonus:0;
   return [k.id,r2(clamp(c.skills[k.id]+bonus+condition,22,92))];
  }));
  return {...skills,composure:r2(clamp(c.skills.craft*.55+ability(c)*.45+condition+c.reputation*.06,25,90)),id:'golfer-v4a',name:c.name};
@@ -41,14 +49,15 @@ export function profile(c){
 export function available(c,action,skill){
  if(c.phase!=='home')return false;
  if(action==='rest')return !c.period.recovered&&c.energy<100;
- if(action==='buy'){const item=BAG.find(b=>b.id===skill);return !!item&&!c.bag[skill]&&c.credits>=item.cost}
- if(!['practice','coach'].includes(action)||!SKILLS.some(k=>k.id===skill)||c.period.sessions.length>=MAX_SESSIONS)return false;
- return action==='practice'?c.energy>=16:c.energy>=12&&c.credits>=60;
+ if(action==='buy'){const item=BAG.find(b=>b.id===skill),upgrade=item?nextUpgrade(c,item):null;return !!upgrade&&careerLevel(c).level>=upgrade.level&&c.credits>=upgrade.cost}
+ if(!['practice','coach'].includes(action)||!SKILLS.some(k=>k.id===skill)||c.skills[skill]>=90)return false;
+ return action==='practice'?c.energy>=16+ENERGY_RESERVE:c.energy>=12+ENERGY_RESERVE&&c.credits>=coachingCost(c);
 }
 export function develop(c,action,skill){
  if(!available(c,action,skill))throw Error('That session is not currently available.');
- const k=SKILLS.find(k=>k.id===skill),cost=action==='coach'?60:0,energy=action==='coach'?12:16;
- const gain=r2((action==='coach'?3:1.85)*(.55+c.energy*.0045)*Math.max(.22,(95-c.skills[skill])/52));
+ const k=SKILLS.find(k=>k.id===skill),cost=action==='coach'?coachingCost(c):0,energy=action==='coach'?12:16;
+ const diminishing=1/(1+.35*Math.max(0,c.period.sessions.length-1));
+ const gain=r2((action==='coach'?3:1.85)*(.55+c.energy*.0045)*Math.max(.22,(95-c.skills[skill])/52)*diminishing);
  const value=r2(Math.min(90,c.skills[skill]+gain)),actual=r2(value-c.skills[skill]);
  return {...c,skills:{...c.skills,[skill]:value},credits:c.credits-cost,energy:c.energy-energy,coach:Math.min(100,c.coach+(action==='coach'?4:0)),period:{...c.period,sessions:[...c.period.sessions,{action,skill,gain:actual}]},news:(action==='coach'?'Coaching':'Practice')+' complete. '+k.name+' +'+actual+' · '+energy+' energy used.'};
 }
@@ -59,8 +68,8 @@ export function recover(c){
 }
 export function buy(c,id){
  if(!available(c,'buy',id))throw Error('This equipment purchase is not available.');
- const item=BAG.find(b=>b.id===id);
- return {...c,credits:c.credits-item.cost,bag:{...c.bag,[id]:1},news:item.upgrade+' added to your bag. Effective '+SKILLS.find(k=>k.id===item.skill).name.toLowerCase()+' +'+item.bonus+'.'};
+ const item=BAG.find(b=>b.id===id),upgrade=nextUpgrade(c,item);
+ return {...c,credits:c.credits-upgrade.cost,bag:{...c.bag,[id]:upgrade.tier},news:upgrade.name+' equipped. '+SKILLS.find(k=>k.id===item.skill).name+' bonus +'+upgrade.bonus+'.'};
 }
 const points=[100,75,60,48,38,30,24,18],credits=[75,52,40,30,25,20,16,12];
 function award(rows,row,table){const tied=rows.filter(r=>r.place===row.place).length;return Math.floor(table.slice(row.place-1,row.place-1+tied).reduce((n,v)=>n+v,0)/tied)}
@@ -81,8 +90,10 @@ export function simulate(c){
  if(r.phase!=='finished')throw Error('Round did not finish.');
  const board=round.leaderboard(r),p=board.find(x=>x.id==='player'),rep=p.place===1?5:p.place<=3?3:1;
  const result={id:c.season+'-'+c.event,season:c.season,index:c.event,event:event.name,tier:c.tier,place:p.place,tied:p.tied,score:p.relative,points:award(board,p,points),credits:award(board,p,credits),reputation:rep,board:board.map(row=>({...row,points:award(board,row,points)})),card:r.cards.map((h,i)=>({hole:i+1,par:r.course[i].par,strokes:h.strokes})),simulated:true};
- const energy=clamp(c.energy-12,15,100);
- return {...c,phase:'result',result,results:[...c.results,result],credits:c.credits+result.credits,energy,reputation:Math.min(100,c.reputation+rep),news:p.place===1?'A first-class finish! The club is celebrating your result.':p.place<=3?'A strong finish. Your coach is encouraged by your progress.':'Your latest card is recorded. Your coach recommends building consistency.'};
+ const energy=clamp(c.energy-12,15,100),results=[...c.results,result];
+ const level=careerLevel({...c,results}).level,oldLevel=careerLevel(c).level;
+ const news=level>oldLevel?'Career level '+level+' reached.'+(level===3||level===5?' New equipment available!':' Keep building your career.'):p.place===1&&!c.results.some(r=>r.place===1)?'Your first victory! Brackenwood is celebrating.':p.place<=3&&!c.results.some(r=>r.place<=3)?'Your first top-three finish! Your club is taking notice.':p.place===1?'A first-class finish. Your club is celebrating.':p.place<=3?'A strong finish. Your coach is encouraged.':'Your latest card is recorded. Build consistency in training.';
+ return {...c,phase:'result',result,results,credits:c.credits+result.credits,energy,reputation:Math.min(100,c.reputation+rep),news};
 }
 export function returnHome(c){
  if(c.phase!=='result')throw Error('No tournament result to review.');

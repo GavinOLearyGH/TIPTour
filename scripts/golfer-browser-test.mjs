@@ -17,7 +17,8 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:650},hasTouch:true,reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await mkdir('browser-evidence',{recursive:true});
  const action=id=>page.locator('button[data-action="'+id+'"]'),state=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
- const screenshot=name=>page.screenshot({path:'browser-evidence/'+engine+'-golfer-v4-'+name+'.png',fullPage:true});
+ const screenshot=name=>page.screenshot({path:'browser-evidence/'+engine+'-golfer-v4b-'+name+'.png',fullPage:true});
+ async function fits(selector,width,height){await page.setViewportSize({width,height});await page.waitForTimeout(100);const bounds=await page.evaluate(sel=>({bottom:Math.max(...[...document.querySelectorAll(sel)].map(e=>e.getBoundingClientRect().bottom)),right:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight}),selector);assert.ok(bounds.bottom<=bounds.height+1&&bounds.right<=bounds.width+1,JSON.stringify({selector,...bounds}));}
  const home=()=>action('go:home').click();
  await page.goto(url+'golfer/');await page.getByLabel('Golfer name').fill('Casey O’Neill');await page.getByRole('button',{name:'Create golfer'}).click();
  await page.getByRole('heading',{name:'Casey O’Neill',exact:true}).waitFor();assert.equal((await state()).credits,200);await screenshot('home');
@@ -26,18 +27,18 @@ try{
   const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,cta:document.querySelector('.event-info button').getBoundingClientRect().bottom,buttons:[...document.querySelectorAll('.tile')].every(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>=44)}));
   assert.equal(layout.overflow,false);assert.ok(layout.buttons);if(width<500)assert.ok(layout.cta<height,JSON.stringify(layout));
  }
- await page.setViewportSize({width:390,height:650});
- await action('go:train').click();assert.equal(await page.locator('select').count(),0);assert.equal(await page.locator('.training').count(),5);await screenshot('training');
+ await fits('.event-info button,.tile',320,530);await fits('.event-info button,.tile',390,650);await page.setViewportSize({width:390,height:650});
+ await action('go:train').click();assert.equal(await page.locator('select').count(),0);assert.equal(await page.locator('.training').count(),5);for(const [w,h] of [[320,530],[390,650],[430,740]])await fits('.training button,.inline-feedback',w,h);await page.setViewportSize({width:390,height:650});await screenshot('training');
  await action('practice:putt').click();let c=await state();assert.ok(c.skills.putt>48);assert.equal(c.energy,69);assert.equal(c.period.sessions.length,1);
- await action('coach:craft').click();c=await state();assert.equal(c.credits,140);assert.equal(c.coach,4);assert.equal(c.period.sessions.length,2);assert.ok(await action('practice:drive').isDisabled());
- await home();await action('go:recovery').click();await action('rest').click();assert.equal((await state()).energy,85);assert.ok(await action('rest').isDisabled());
- await home();await action('go:bag').click();await action('buy:putter').click();c=await state();assert.equal(c.bag.putter,1);assert.equal(c.credits,45);await screenshot('bag');
- await home();await action('go:team').click();assert.ok(await page.getByText('Tom Callaghan').isVisible());await home();
- await action('go:tour').click();assert.equal(await page.locator('.calendar-row').count(),8);await home();await action('go:career').click();assert.equal(await page.locator('.ability-row').count(),5);await home();
+ await action('mode:coach').click();await action('coach:craft').click();c=await state();assert.equal(c.credits,140);assert.equal(c.coach,4);assert.equal(c.period.sessions.length,2);await action('mode:practice').click();assert.ok(await action('practice:drive').isEnabled());await fits('.training button,.inline-feedback',390,650);
+ await home();await action('go:recovery').click();await fits('.row-action,.inline-feedback',320,530);await page.setViewportSize({width:390,height:650});await action('rest').click();await screenshot('recovery');assert.equal((await state()).energy,85);assert.ok(await action('rest').isDisabled());
+ await home();await action('go:bag').click();await fits('.equipment button,.inline-feedback',390,650);await action('buy:putter').click();c=await state();assert.equal(c.bag.putter,1);assert.equal(c.credits,45);await screenshot('bag');
+ await home();await action('go:team').click();assert.ok(await page.getByText('Tom Callaghan').isVisible());await fits('.team-row button',390,650);await action('go:coach').click();assert.ok(await action('coach:drive').isVisible());await home();
+ await action('go:tour').click();await fits('.compact-table',390,650);assert.equal(await page.locator('.calendar-row').count(),8);await home();await action('go:career').click();assert.equal(await page.locator('.ability-row').count(),5);await home();
  await page.reload();assert.deepEqual(await state(),c);
  for(let i=0;i<16;i++){
   if(i>0){await action('go:recovery').click();if(await action('rest').isEnabled())await action('rest').click();await home()}
-  await action('go:event').click();assert.ok(await page.getByRole('heading',{name:'Simulated tournament'}).isVisible());await action('simulate').click();
+  await action('go:event').click();assert.ok(await page.getByRole('heading',{name:'Simulated tournament'}).isVisible());if(i===0)await fits('button[data-action="simulate"]',390,650);await action('simulate').click();
   let s=await state();assert.equal(s.phase,'result');assert.equal(s.results.length,i+1);assert.equal(s.result.card.length,9);assert.equal(s.result.simulated,true);
   if(i===0){await screenshot('result');await page.reload();assert.deepEqual(await state(),s)}
   await action('return').click();
@@ -47,5 +48,5 @@ try{
  }
  assert.equal((await state()).season,3);assert.equal((await state()).results.length,16);assert.deepEqual(errors,[]);
  await page.evaluate(()=>localStorage.setItem('tiptour.career.v3a','previous preview'));await action('go:career').click();await action('confirm-reset').click();await action('cancel-reset').click();assert.equal((await state()).season,3);await action('confirm-reset').click();await action('reset').click();assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);assert.equal(await page.evaluate(()=>localStorage.getItem('tiptour.career.v3a')),'previous preview');
- console.log(engine+': new golfer, 6 working destinations, mobile layouts, development, bag, recovery, 16 real simulated events / two seasons, reload and scoped reset PASS');
+ console.log(engine+': new golfer, 6 working destinations, mobile layouts, development, bag, recovery, 16 real simulated events / two seasons, compact action fit, reload and scoped reset PASS');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));await rm(site,{recursive:true,force:true})}
