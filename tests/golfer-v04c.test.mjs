@@ -44,8 +44,8 @@ test('actual separate invitational is deterministic, gated and does not touch ca
  assert.throws(()=>decode(JSON.stringify({...n,opportunities:[r,r]})));
 });
 test('V0.4A and V0.4B saves retain history, balances and pending result',()=>{
- const c=m.simulate(advance(start())),{opportunities,...base}=c;
- for(const version of ['0.4A.0','0.4B.0'])assert.deepEqual(decode(JSON.stringify({...base,version})),c);
+ const c=m.simulate(advance(start())),{opportunities,dispatches,...base}=c;
+ for(const version of ['0.4A.0','0.4B.0'])assert.deepEqual(decode(JSON.stringify({...base,version})),{...c,dispatches:[]});
 });
 test('unchanged official gameplay: exact 16-event career parity with V0.4B snapshot',()=>{
  let c=m.createGolfer('Parity','living-career-parity');
@@ -55,6 +55,6 @@ test('unchanged official gameplay: exact 16-event career parity with V0.4B snaps
   if(i===1&&m.available(c,'buy','putter'))c=m.buy(c,'putter');
   c=m.returnHome(m.simulate(c));if(c.phase==='season')c=m.nextSeason(c,c.seasons.at(-1).promoted?'regional':c.tier);
  }
- const {version,opportunities,...a}=c;
+ const {version,opportunities,dispatches,...a}=c;
  assert.equal(createHash('sha256').update(JSON.stringify(a)).digest('hex'),'ab96c43827abba55ad3ce393cd21a4435eef8e4842e29122210a4a30eb376099');
 });

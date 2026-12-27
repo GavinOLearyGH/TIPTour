@@ -1,10 +1,12 @@
-// V0.4C living career. No changes to playable shot implementation.
+// V0.4D career rhythm. No changes to playable shot implementation.
 import {CALENDAR,eventAt} from '../career/calendar.mjs';
 import * as round from '../career/round.mjs';
 import {botPlan,seedValue} from '../impact/shots.mjs';
 import {standings,records} from '../career/model.mjs';
+import {advanceJournal,closeOpportunityDispatch} from './rhythm.mjs';
+export {recentForm,performance,competitors,pendingDispatch,reviewDispatch} from './rhythm.mjs';
 export {CALENDAR,standings,records};
-export const VERSION='0.4C.0', SAVE_KEY='tiptour.golfer.v4a';
+export const VERSION='0.4D.0', SAVE_KEY='tiptour.golfer.v4a';
 export const SKILLS=[
  {id:'drive',name:'Long game',place:'Driving range',detail:'Build reliable distance off the tee.',symbol:'tee'},
  {id:'approach',name:'Approach play',place:'Approach area',detail:'Improve distance control and accuracy.',symbol:'green'},
@@ -31,7 +33,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n)),r2=n=>Math.round(n*100)/1
 export function createGolfer(name,seed){
  name=String(name).trim();
  if(!name||name.length>24||typeof seed!=='string'||!seed||seed.length>64)throw Error('Enter a golfer name (1–24 characters).');
- return {version:VERSION,name,seed,phase:'home',season:1,event:0,tier:'local',skills:{...starting},energy:85,credits:200,reputation:0,coach:0,bag:{driver:0,irons:0,wedges:0,putter:0},period:{sessions:[],recovered:false},results:[],seasons:[],opportunities:[],result:null,news:'Welcome to Brackenwood. Your first club competition is on the calendar.'};
+ return {version:VERSION,name,seed,phase:'home',season:1,event:0,tier:'local',skills:{...starting},energy:85,credits:200,reputation:0,coach:0,bag:{driver:0,irons:0,wedges:0,putter:0},period:{sessions:[],recovered:false},results:[],seasons:[],opportunities:[],dispatches:[],result:null,news:'Welcome to Brackenwood. Your first club competition is on the calendar.'};
 }
 export const ability=c=>Math.round(SKILLS.reduce((n,k)=>n+c.skills[k.id],0)/SKILLS.length);
 export const activeEvent=c=>eventAt(c.event,c.tier);
@@ -128,6 +130,7 @@ export function decideOpportunity(c,id,accept){
  const o=offers(c).find(x=>x.id===id);
  if(c.phase!=='home'||!o||typeof accept!=='boolean'||accept&&!o.available)throw Error('This opportunity is not available.');
  const entry={id,kind:o.kind,title:o.title,season:c.season,event:c.event,status:accept?'accepted':'declined'};
+ c=closeOpportunityDispatch(c,id);
  if(!accept)return {...c,opportunities:[...c.opportunities,entry],news:o.title+' declined. Your tour continues.'};
  if(o.kind==='challenge')return {...c,opportunities:[...c.opportunities,entry],news:'Club challenge accepted. Finish top five next event for '+CHALLENGE_REWARD+' credits.'};
  const e={...activeEvent(c),name:o.title,field:activeEvent(c).field+(c.tier==='regional'?4:0)};
@@ -156,11 +159,13 @@ export function returnHome(c){
  if(c.phase!=='result')throw Error('No tournament result to review.');
  if(c.event===CALENDAR.length-1){
   const p=standings(c).find(r=>r.id==='player'),summary={season:c.season,tier:c.tier,rank:p.rank,wins:p.wins,points:p.points,ability:ability(c),credits:c.credits,promoted:c.tier==='local'&&(p.rank<=3||p.wins>=2)};
-  return {...c,phase:'season',result:null,seasons:[...c.seasons,summary]};
+  return advanceJournal({...c,phase:'season',result:null,seasons:[...c.seasons,summary]});
  }
- return {...c,phase:'home',result:null,event:c.event+1,period:{sessions:[],recovered:false}};
+ const next={...c,phase:'home',result:null,event:c.event+1,period:{sessions:[],recovered:false}};
+ return advanceJournal(next,offers(next));
 }
 export function nextSeason(c,tier=c.tier){
  if(c.phase!=='season'||!['local','regional'].includes(tier)||c.tier==='regional'&&tier!=='regional'||tier==='regional'&&c.tier==='local'&&!c.seasons.at(-1)?.promoted)throw Error('This season option is not available.');
- return {...c,phase:'home',season:c.season+1,event:0,tier,energy:Math.max(85,c.energy),period:{sessions:[],recovered:false},news:tier==='regional'&&c.tier==='local'?'You earned your regional invitation. A stronger field awaits.':'A new season begins. Keep building your career.'};
+ const next={...c,phase:'home',season:c.season+1,event:0,tier,energy:Math.max(85,c.energy),period:{sessions:[],recovered:false},news:tier==='regional'&&c.tier==='local'?'You earned your regional invitation. A stronger field awaits.':'A new season begins. Keep building your career.'};
+ return advanceJournal(next,offers(next));
 }

@@ -48,3 +48,15 @@ main[data-screen="journey"],main[data-screen="opportunities"]{gap:8px}
 .journey-list .compact-row{min-height:49px}.offer .action-row button{min-height:44px;font-size:.84rem;padding:7px}
 @media(max-height:600px) and (orientation:portrait){main[data-screen="journey"],main[data-screen="opportunities"],main[data-screen="career"]{gap:5px}.journey-list .compact-row{min-height:44px}.offer{gap:5px;padding:8px}.offer p{font-size:.75rem}}
 .tile.has-offer{border-color:#a59161}.tile.has-offer small{color:var(--gold)}
+
+/* V0.4D: the existing career card carries the current action, with a direct
+   tournament shortcut even when there is new club news. No extra nav tile. */
+.identity-sub{font-size:.79rem;line-height:1.3}.form-label{font-weight:650;white-space:nowrap}
+.event-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.event-actions button{min-height:44px;padding:6px;font-size:.79rem;line-height:1.1;white-space:nowrap}.event-actions .secondary{border-color:#94856a}
+.news .journal-link{flex-shrink:0;min-height:44px;padding:0 3px;font-size:.78rem}.news>div{min-width:0;flex:1}
+.standings-head .journal-link{min-height:32px;white-space:nowrap;font-size:.75rem;padding:2px}
+.rival-row{min-height:49px}.rival-last{text-align:right;flex-shrink:0;display:grid;gap:2px}.rival-last strong{font-size:.88rem;color:var(--gold)}.rival-last small{font-size:.70rem;color:var(--muted)}
+.journal-story .action-row button{min-height:44px;font-size:.81rem;padding:7px}.journal-record{padding:9px 0;border-top:1px solid var(--line);display:grid;gap:3px}.journal-record b{font-size:.86rem}.journal-record p{font-size:.76rem;color:var(--muted)}.journal-record .eyebrow{font-size:.67rem;color:var(--gold)}
+main[data-screen="dispatch"],main[data-screen="rivals"]{gap:8px}.result-form,.form-explanation{font-size:.77rem!important;color:var(--muted)}
+@media(max-width:350px){.identity-sub{font-size:.69rem}.rival-last small{font-size:.65rem}.rival-row .row-body small{font-size:.66rem}.event-actions button{font-size:.72rem}}
+@media(max-height:600px) and (orientation:portrait){.rival-row{min-height:44px}.journal-story{padding:8px;gap:5px}main[data-screen="dispatch"],main[data-screen="rivals"]{gap:5px}}

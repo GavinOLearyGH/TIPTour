@@ -18,11 +18,11 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:650},hasTouch:true,reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await mkdir('browser-evidence',{recursive:true});
  const action=id=>page.locator('button[data-action="'+id+'"]'),state=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
- const screenshot=name=>page.screenshot({path:'browser-evidence/'+engine+'-golfer-v4c-'+name+'.png',fullPage:true});
+ const screenshot=name=>page.screenshot({path:'browser-evidence/'+engine+'-golfer-v4d-'+name+'.png',fullPage:true});
  async function fits(selector,width,height){await page.setViewportSize({width,height});await page.waitForTimeout(100);const bounds=await page.evaluate(sel=>({bottom:Math.max(...[...document.querySelectorAll(sel)].map(e=>e.getBoundingClientRect().bottom)),right:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight}),selector);assert.ok(bounds.bottom<=bounds.height+1&&bounds.right<=bounds.width+1,JSON.stringify({selector,...bounds}));}
  const home=()=>action('go:home').click();
  await page.goto(url+'golfer/');await page.getByLabel('Golfer name').fill('Casey O’Neill');await page.getByRole('button',{name:'Create golfer'}).click();
- await page.getByRole('heading',{name:'Casey O’Neill',exact:true}).waitFor();assert.equal((await state()).credits,200);await screenshot('home');
+ await page.getByRole('heading',{name:'Casey O’Neill',exact:true}).waitFor();assert.equal((await state()).credits,200);assert.ok(await page.getByText('Form: Unrated',{exact:true}).isVisible());await screenshot('home');
  for(const [width,height] of [[320,530],[390,650],[430,740],[740,360]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(100);
   const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,cta:document.querySelector('.event-info button').getBoundingClientRect().bottom,buttons:[...document.querySelectorAll('.tile')].every(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>=44)}));
@@ -41,20 +41,30 @@ try{
   if(i>0){await action('go:recovery').click();if(await action('rest').isEnabled())await action('rest').click();await home()}
   await action('go:event').click();assert.ok(await page.getByRole('heading',{name:'Simulated tournament'}).isVisible());if(i===0)await fits('button[data-action="simulate"]',390,650);await action('simulate').click();
   let s=await state();assert.equal(s.phase,'result');assert.equal(s.results.length,i+1);assert.equal(s.result.card.length,9);assert.equal(s.result.simulated,true);
-  if(i===0){await screenshot('result');await page.reload();assert.deepEqual(await state(),s)}
+  if(i===0){assert.ok(await page.locator('.result-form').isVisible());await screenshot('result');await page.reload();assert.deepEqual(await state(),s)}
   await action('return').click();
   s=await state();
-  if(i===0){await action('go:career').click();await action('go:opportunities').click();await fits('.offer button',320,530);await page.setViewportSize({width:390,height:650});await screenshot('club-offer');await action('accept:club-challenge').click();assert.equal((await state()).opportunities[0].status,'accepted');await action('go:career').click();await home()}
+  if(i===0){
+   assert.equal(s.dispatches[0].status,'new');await fits('.event-actions button,.tile',320,530);await page.setViewportSize({width:390,height:650});await screenshot('home-with-update');
+   await page.reload();assert.deepEqual(await state(),s);await page.locator('.event-actions button[data-action="go:dispatch"]').click();await fits('.journal-story button,button[data-action="go:event"]',320,530);await page.setViewportSize({width:390,height:650});await screenshot('journal');
+   await action('dispatch-read:dispatch-1').click();assert.equal((await state()).dispatches[0].status,'read');await fits('.offer button',320,530);await page.setViewportSize({width:390,height:650});await screenshot('club-offer');await action('accept:club-challenge').click();assert.equal((await state()).opportunities[0].status,'accepted');await action('go:career').click();await home();
+   await action('go:tour').click();await action('go:rivals').click();assert.equal(await page.locator('.rival-row').count(),7);await fits('.rival-row',320,530);await page.setViewportSize({width:390,height:650});await screenshot('rivals');await action('go:tour').click();await home();
+  }
   if(i%8===7){assert.equal(s.phase,'season');const before=s;await action('season:'+s.tier).click();await page.reload();const n=await state();assert.equal(n.season,before.season+1);assert.deepEqual(n.bag,before.bag);assert.deepEqual(n.skills,before.skills);assert.equal(n.credits,before.credits)}
   else{assert.equal(s.phase,'home');assert.ok(await page.getByRole('heading',{name:'Casey O’Neill',exact:true}).isVisible());assert.equal(s.event,(i+1)%8)}
  }
  assert.equal((await state()).season,3);assert.equal((await state()).results.length,16);assert.deepEqual(errors,[]);
  await page.evaluate(()=>localStorage.setItem('tiptour.career.v3a','previous preview'));await action('go:career').click();await action('confirm-reset').click();await action('cancel-reset').click();assert.equal((await state()).season,3);await action('confirm-reset').click();await action('reset').click();assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),null);assert.equal(await page.evaluate(()=>localStorage.getItem('tiptour.career.v3a')),'previous preview');
- // Use a real deterministic three-event career for invitation and persistence coverage.
+ // Check a deferred update keeps the direct tournament path open and is not replayed on reload.
+ const defer=model.returnHome(model.simulate(model.createGolfer('Deferred tester','living-0')));
+ await page.evaluate(({key,defer})=>localStorage.setItem(key,JSON.stringify(defer)),{key,defer});await page.reload();
+ await page.locator('.event-actions button[data-action="go:dispatch"]').click();await action('dispatch-dismiss:dispatch-1').click();
+ const deferred=await state();assert.equal(deferred.dispatches[0].status,'dismissed');assert.equal(deferred.credits,defer.credits);assert.equal(deferred.energy,defer.energy);await page.reload();assert.deepEqual(await state(),deferred);assert.equal(await page.locator('.event-actions').count(),0);
+ // Use a real deterministic three-event V0.4C career for invitation, migration and persistence coverage.
  let fixture=model.createGolfer('Invitation tester','living-0');for(let e=0;e<3;e++){if(model.available(fixture,'rest'))fixture=model.recover(fixture);fixture=model.returnHome(model.simulate(fixture))}
- await page.evaluate(({key,fixture})=>localStorage.setItem(key,JSON.stringify(fixture)),{key,fixture});await page.reload();
+ const {dispatches,...older}=fixture;const old={...older,version:'0.4C.0'};await page.evaluate(({key,old})=>localStorage.setItem(key,JSON.stringify(old)),{key,old});await page.reload();assert.deepEqual(await state(),old);
  await action('go:career').click();await action('go:opportunities').click();await fits('.offer button',390,650);await action('decline:club-challenge').click();
  await fits('.offer button',320,530);await page.setViewportSize({width:390,height:650});await screenshot('invitation');await action('accept:invite-1').click();
- const entered=await state();assert.equal(entered.results.length,3);assert.equal(entered.event,3);assert.equal(entered.opportunities.at(-1).status,'completed');await page.reload();assert.deepEqual(await state(),entered);await action('go:career').click();await action('go:opportunities').click();assert.ok(await page.getByText('Latest decision').isVisible());assert.equal(await action('accept:invite-1').count(),0);await screenshot('invitation-result');assert.deepEqual(errors,[]);
- console.log(engine+': new golfer, 6 working destinations, mobile layouts, development, bag, recovery, 16 real simulated events / two seasons, career journey, club challenge, declined offer, optional invitation, compact action fit, reload and scoped reset PASS');
+ const entered=await state();assert.equal(entered.version,model.VERSION);assert.deepEqual(entered.dispatches,[]);assert.equal(entered.results.length,3);assert.equal(entered.event,3);assert.equal(entered.opportunities.at(-1).status,'completed');await page.reload();assert.deepEqual(await state(),entered);await action('go:career').click();await action('go:opportunities').click();assert.ok(await page.getByText('Latest decision').isVisible());assert.equal(await action('accept:invite-1').count(),0);await screenshot('invitation-result');assert.deepEqual(errors,[]);
+ console.log(engine+': new golfer, 6 working destinations, mobile layouts, development, bag, recovery, 16 real simulated events / two seasons, career journey, club challenge, declined offer, optional invitation, club journal read/defer, form, recurring competitors, V0.4C migration, compact action fit, reload and scoped reset PASS');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));await rm(site,{recursive:true,force:true})}
