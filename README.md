@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6A.1: The Course Collection
+
+[Play the eight-venue career preview](https://gavinolearygh.github.io/TIPTour/collection/). Eight distinct club-season venues, 27 playable career holes and a twelve-event regional circuit with at most two visits per venue. Explicitly copy your previous career; completed and active events are preserved while future slots receive the new venue calendar. [Architecture and verification](docs/v0.6a1-course-collection.md).
+
 ## V0.6A: Beyond Brackenwood
 
 [Play the Regional Series preview](https://gavinolearygh.github.io/TIPTour/regional/). A twelve-event Regional Series across Brackenwood, Atlantic Head and Fernridge with twelve distinct career holes. The accepted V0.5F gameplay, training, awards and prior saves are unchanged. [Architecture and verification](docs/v0.6a-beyond-brackenwood.md).
