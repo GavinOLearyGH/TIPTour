@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.6.2-alpha.1",
+  "version": "0.6.3-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -43,6 +43,8 @@
     "test:broadcast-browser": "node scripts/broadcast-browser-test.mjs",
     "test:regional-browser": "node scripts/regional-browser-test.mjs",
     "test:collection-browser": "node scripts/collection-browser-test.mjs",
-    "test:tournament-director-browser": "node scripts/tournament-director-browser-test.mjs"
+    "test:tournament-director-browser": "node scripts/tournament-director-browser-test.mjs",
+    "test:season-rhythm-browser": "node scripts/season-rhythm-browser-test.mjs",
+    "test:season-rhythm-playtest": "node scripts/season-rhythm-playtest.mjs"
   }
 }

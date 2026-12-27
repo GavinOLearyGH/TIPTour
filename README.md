@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6A.3: Season Rhythm & Competitive Balance
+
+[Play Season Rhythm](https://gavinolearygh.github.io/TIPTour/season-rhythm/). Eight varied three-hole routes, all 27 career holes across club and regional seasons, real course hazards and tempo, live club/season stakes, championship awards and clearer qualification. Existing careers can be copied explicitly; their current calendar and active round remain pinned. [Architecture and verification](docs/v0.6a3-season-rhythm.md).
+
 ## V0.6A.2: The Tournament Director
 
 [Play the Tournament Director preview](https://gavinolearygh.github.io/TIPTour/tournament-director/). A context-driven broadcast selects meaningful opportunities from revealed leaderboards, live shot situations and actual competition stakes, with the original TIP timing, course collection, training and career rules intact. [Architecture and verification](docs/v0.6a2-tournament-director.md).
