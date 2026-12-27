@@ -1,3 +1,4 @@
+import {bindResultActivation} from './activation.mjs';
 import {zoneSpans,inputTime} from './precision.mjs';
 import {SURFACES,distance,lerp} from '../ropes/course.mjs';
 import {distanceLabel,RHYTHMS,ZONES,PULL_ARM,armed,strikePosition} from '../rhythm/model.mjs';
@@ -43,6 +44,7 @@ function render(){
  const symbol=symbolForLie(spec.lie);
  if(symbol){const mark=renderGolfSymbol(symbol);document.getElementById('lie-symbol').append(mark)}
  stage=app.querySelector('.arena');scene=new Scene(document.getElementById('course'));observer=new ResizeObserver(()=>draw());observer.observe(stage);draw();
+ if(mode==='result')bindResultActivation(app.querySelector('.result [data-action]'),continueTraining);
 }
 function dims(){
  const rect=stage.getBoundingClientRect(),dock=document.getElementById('dock'),landscape=matchMedia('(orientation:landscape) and (max-height:500px)').matches;
@@ -126,6 +128,14 @@ function animate(before,resolved){
  }
  animation=requestAnimationFrame(step);
 }
+function continueTraining(button){
+ if(mode!=='result'||button.disabled)return;
+ button.disabled=true;
+ try{
+  if(button.dataset.action==='next'){save(career.reviewTraining(c));loadShot();showModal()}
+  else if(button.dataset.action==='finish'){save(career.completeTraining(c));home()}
+ }catch(err){fail(err)}
+}
 app.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  try{switch(b.dataset.action){
@@ -133,8 +143,7 @@ app.addEventListener('click',e=>{
  case 'swing':showModal();break;
  case 'cancel':closeModal();break;
  case 'map':if(!modal&&mode!=='flight'){overview=!overview;b.setAttribute('aria-pressed',String(overview));b.textContent=overview?'Close map':'Area map';document.getElementById('view').textContent=viewLabel();const btn=app.querySelector('[data-action=swing]');if(btn)btn.disabled=overview;draw()}break;
- case 'next':save(career.reviewTraining(c));loadShot();showModal();break;
- case 'finish':save(career.completeTraining(c));home();break;
+ case 'next':case 'finish':break; // Bound once to each rendered result button.
  }}catch(err){fail(err)}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&gesture)resetGesture()});window.addEventListener('blur',()=>{if(gesture)resetGesture()});

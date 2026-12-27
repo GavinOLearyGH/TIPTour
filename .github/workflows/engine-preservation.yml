@@ -428,7 +428,6 @@ jobs:
       - run: npm run test:sweet-spot-playtest
   sweet-spot:
     name: Sweet Spot one-tap journey (${{ matrix.engine }})
-    needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:

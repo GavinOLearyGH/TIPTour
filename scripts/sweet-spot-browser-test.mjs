@@ -87,7 +87,8 @@ try{
  const t=m.beginTraining(m.createGolfer('Gav','training-browser'),'practice','approach');
  await page.evaluate(({k,v})=>localStorage.setItem(k,v),{k:m.SAVE_KEY,v:JSON.stringify(t)});await page.goto(url+'training.html');
  await action('swing').tap();assert.equal(Number(await page.locator('#timing').getAttribute('data-gold')),.08);assert.equal(Number(await page.locator('#timing').getAttribute('data-cycle')),exercise(t,0).spec.cycle);
- await shot();await action('next').tap();await page.locator('.swing-modal').waitFor();assert.equal(await page.locator('#pull').getAttribute('data-armed'),'false');assert.match(await page.locator('.foot-line').innerText(),/V0.6A.4/);await screenshot('practice-next');
+ await shot();const first=await snapshot();await action('next').tap();await page.locator('.swing-modal').waitFor({timeout:1500});assert.equal((await snapshot()).training.reviewed,first.training.reviewed+1);assert.equal(await page.locator('#pull').getAttribute('data-armed'),'false');assert.match(await page.locator('.foot-line').innerText(),/V0.6A.4/);await screenshot('practice-next');
+ await shot();await action('next').tap();await page.locator('.swing-modal').waitFor({timeout:1500});await shot();await action('finish').tap();await page.waitForURL('**/sweet-spot/?screen=train');assert.equal((await snapshot()).phase,'home');
  assert.deepEqual(await page.evaluate(k=>[localStorage.getItem(k),localStorage.getItem('another-product')],old.SAVE_KEY),[oldSave,'untouched']);
  assert.deepEqual(errors,[]);console.log(JSON.stringify({engine,oneTap:['tee','putt','recovery','legacy'],normalMotion:true,trainingNextBall:true,sourceSavePreserved:true}));
 }finally{await browser?.close();await new Promise(r=>server.close(r));await rm(site,{recursive:true,force:true})}

@@ -1,3 +1,4 @@
+import {bindResultActivation} from './activation.mjs';
 import {zoneSpans,inputTime} from './precision.mjs';
 import {HOLES,holeById,SURFACES,v,distance,lerp} from '../ropes/course.mjs';
 import {start,prepare,play,pickUp,distanceLabel,PROFILES,PRESSURES,SCENARIOS,RHYTHMS,ZONES,PULL_ARM,armed,strikePosition,VERSION} from '../rhythm/model.mjs';
@@ -62,7 +63,7 @@ function render(){
  const symbol=symbolForLie(spec.lie);
  if(symbol){const mark=renderGolfSymbol(symbol);document.getElementById('lie-symbol').append(mark)}
  stage=app.querySelector('.arena');scene=new Scene(document.getElementById('course'));observer=new ResizeObserver(()=>draw());observer.observe(stage);draw();
- if(mode==='result'&&tour)bindReturnToCommentary(app.querySelector('[data-action=broadcast]'));
+ if(mode==='result'&&tour)bindResultActivation(app.querySelector('[data-action=broadcast]'),returnToCommentary);
 }
 function dims(){
  const rect=stage.getBoundingClientRect(),dock=document.getElementById('dock'),landscape=matchMedia('(orientation:landscape) and (max-height:500px)').matches;
@@ -138,28 +139,6 @@ function animate(before,resolved){
   state=resolved;spec=careerPrepare(hole,state,tour.profile);mode='result';lastVisual=state.holed?null:r.penalty?{active:false}:{ball:r.finish,trail:r.roll,active:false};render();say(state.holed?'Holed in '+state.strokes+' strokes':r.penalty?'Penalty stroke':SURFACES[r.lie]+' · '+distanceLabel(r.remaining,r.lie==='green')+' remaining');
  }
  animation=requestAnimationFrame(step);
-}
-// One activation, one persisted resume. Explicitly complete a stationary
-// touch on the result button; suppress its synthetic click. Native click
-// remains available for mouse, keyboard and assistive technology.
-function bindReturnToCommentary(button){
- if(!button)return;
- let pressed=null;
- button.addEventListener('touchstart',event=>{
-  const t=event.changedTouches[0];
-  pressed=event.touches.length===1&&t?{id:t.identifier,x:t.clientX,y:t.clientY}:null;
- },{passive:true});
- button.addEventListener('touchcancel',()=>{pressed=null},{passive:true});
- button.addEventListener('touchend',event=>{
-  const t=Array.from(event.changedTouches).find(t=>t.identifier===pressed?.id),p=pressed;pressed=null;
-  if(!t||!p||event.touches.length||Math.hypot(t.clientX-p.x,t.clientY-p.y)>24)return;
-  const b=button.getBoundingClientRect();
-  if(t.clientX<b.left||t.clientX>b.right||t.clientY<b.top||t.clientY>b.bottom)return;
-  event.preventDefault();event.stopPropagation();returnToCommentary(button);
- },{passive:false});
- button.addEventListener('click',event=>{
-  event.preventDefault();event.stopPropagation();returnToCommentary(button);
- });
 }
 function returnToCommentary(button){
  if(mode!=='result'||tour?.phase!=='settled'||button.disabled)return;
