@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.5.0-alpha.5",
+  "version": "0.5.0-alpha.6",
   "private": true,
   "type": "module",
   "engines": {
@@ -36,6 +36,7 @@
     "test:ropes-playtest": "node scripts/ropes-playtest.mjs",
     "test:ropes-browser": "node scripts/ropes-browser-test.mjs",
     "test:connection-playtest": "node scripts/connection-playtest.mjs",
-    "test:connection-browser": "node scripts/connection-browser-test.mjs"
+    "test:connection-browser": "node scripts/connection-browser-test.mjs",
+    "test:development-browser": "node scripts/development-browser-test.mjs"
   }
 }

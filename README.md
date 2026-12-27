@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.5D: Playable Development
+
+[Play the development career](https://gavinolearygh.github.io/TIPTour/development/). Four three-ball skill sessions share the established TIP timing and shot model. Training performance determines the permanent gain, with the original costs, recovery, and career progression retained. Continue a V0.5C golfer with an explicit local copy; the original career stays available. [Architecture and verification](docs/v0.5d-playable-development.md).
+
 ## V0.5C: The Career Connection
 
 [Play the independent connected career](https://gavinolearygh.github.io/TIPTour/connection/). The V0.4D condensed career meets playable V0.5B tournament moments: eight three-hole events, actual scorecards and rewards, preparation-dependent timing, career resumption and a versioned world library. Training and optional invitations remain simulated in this playtest. Previous saves and previews are unchanged. [Architecture and verification](docs/v0.5c-career-connection.md).
