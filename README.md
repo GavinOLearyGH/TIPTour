@@ -1,6 +1,10 @@
 # TIPTour — The Tour Career
 
-## Current preview — V0.4D: The Career Rhythm
+## V0.5A: The Golf Playground
+
+[Play the independent overhead golf preview](https://gavinolearygh.github.io/TIPTour/playground/). Three original holes, shared playable overhead geometry, and a compact pull-back / timed-release overlay. Practice from the tee, approach, bunker or green. No career or save changes. See [V0.5A release notes](docs/v0.5a-golf-playground.md).
+
+## Current career preview — V0.4D: The Career Rhythm
 
 [Open the career preview](https://gavinolearygh.github.io/TIPTour/golfer/).
 Recent form in context, recurring competitor records and an optional club journal, alongside the same condensed development screens, career ambitions, milestones, club challenges and regional invitations. Training and tournaments remain explicitly simulated until the familiar TIP swing is re-established. See [V0.4D release notes](docs/v0.4d-career-rhythm.md), [V0.4C release notes](docs/v0.4c-living-career.md), [V0.4B release notes](docs/v0.4b-developing-golfer.md) and the [V0.4A foundation](docs/v0.4a-golfer-world.md).

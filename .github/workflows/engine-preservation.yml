@@ -22,6 +22,8 @@ jobs:
         run: npm run test:career-playtest
       - name: Golfer World multi-season career playtest
         run: npm run test:golfer-playtest
+      - name: Golf Playground deterministic shot playtest
+        run: npm run test:playground-playtest
       - name: Checkout exact TIPWars baseline (read-only)
         uses: actions/checkout@v4
         with:
@@ -158,6 +160,10 @@ jobs:
       - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
       - name: Golfer world, decisions, two seasons, persistence and layout
         run: npm run test:golfer-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - name: Golf Playground three holes, compact swing and unchanged saves
+        run: npm run test:playground-browser
         env:
           BROWSER: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
