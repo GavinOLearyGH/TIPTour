@@ -16,6 +16,8 @@ Career preview (unchanged): https://gavinolearygh.github.io/TIPTour/
 
 **V0.2D — The Shot Arena:** [independent mobile-first preview](https://gavinolearygh.github.io/TIPTour/arena/). Familiar TIPDaily continuous pull/release timing, automatically prepared shots, pace-only putting, a bounded visual-viewport arena and compact result/continue dock. The V0.2C tournament model and every previous preview remain read-only. See [design and verification](docs/v0.2d-shot-arena.md).
 
+**V0.2E — The Shot Theatre:** [independent mobile-first preview](https://gavinolearygh.github.io/TIPTour/theatre/). Restored live broadcast score strip, shot-specific camera framing, actual flight tracking, landing close-ups and outcome-driven feedback. V0.2D controls and V0.2C tournament engine are reused unchanged. See [design and verification](docs/v0.2e-shot-theatre.md).
+
 ## Architecture and verification
 
 - Original TIPWars V0.26.3: [pinned source](https://github.com/GavinOLearyGH/TIPWars/tree/bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a).
@@ -52,6 +54,8 @@ BROWSER=webkit npm run test:impact-browser
 npm run test:arena-playtest
 npm run test:arena-browser
 BROWSER=webkit npm run test:arena-browser
+npm run test:theatre-browser
+BROWSER=webkit npm run test:theatre-browser
 
 # Additional verification with independent pinned source checkouts:
 git clone https://github.com/GavinOLearyGH/TIPWars.git .reference/TIPWars
@@ -73,4 +77,5 @@ The [public engine boundary](src/engine.mjs) exposes the unchanged engine. Caree
 - V0.2B — The Tournament Experience (nine-hole commentary and variable opportunities, matched-seed control comparison)
 - V0.2C — The Moment of Impact (independent variable-power / impact mechanics and contextual commentary)
 - V0.2D — The Shot Arena (continuous familiar swing, automatically prepared shots, fixed mobile viewport)
+- V0.2E — The Shot Theatre (broadcast score strip, moving shot camera, outcome feedback)
 - Next: evaluate human playtests and refine the tournament rhythm before career development.
