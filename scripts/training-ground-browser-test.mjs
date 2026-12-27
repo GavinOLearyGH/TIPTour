@@ -57,7 +57,7 @@ try{
  // Find a real locked long-putt drill from the director, without tampering with its save.
  let lag;for(let i=0;i<100;i++){const candidate=m.createGolfer('Gav','ground-lag-'+i);if(m.selectDrill(candidate,'putt').drill==='lag-challenge'){lag=m.beginTraining(candidate,'practice','putt');break}}
  assert.ok(lag);await seed(lag);await page.locator('a[href="./training.html"]').tap();await page.waitForURL(/training.html/);
- assert.match(await page.locator('#dock').innerText(),/foot lag putt/);await act('swing').tap();assert.equal(await page.locator('#timing').getAttribute('data-kind'),'lag-putt');await visible(page.locator('#timing'));await page.screenshot({path:'browser-evidence/'+engine+'-ground-lag.png'});
+ assert.match(await page.locator('#dock').innerText(),/foot lag putt/i);await act('swing').tap();assert.equal(await page.locator('#timing').getAttribute('data-kind'),'lag-putt');await visible(page.locator('#timing'));await page.screenshot({path:'browser-evidence/'+engine+'-ground-lag.png'});
  // Use a real replay at a later player moment so five lines actually exist.
  const active=laterMoment(m.beginEvent(c));await seed(active);await page.locator('a[href="./play.html"]').tap();await page.waitForURL(/play.html/);
  assert.equal(await page.locator('.feed .news').count(),5);
