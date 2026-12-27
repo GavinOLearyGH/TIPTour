@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.5C: The Career Connection
+
+[Play the independent connected career](https://gavinolearygh.github.io/TIPTour/connection/). The V0.4D condensed career meets playable V0.5B tournament moments: eight three-hole events, actual scorecards and rewards, preparation-dependent timing, career resumption and a versioned world library. Training and optional invitations remain simulated in this playtest. Previous saves and previews are unchanged. [Architecture and verification](docs/v0.5c-career-connection.md).
+
 ## V0.5B: Inside the Ropes
 
 [Play Inside the Ropes](https://gavinolearygh.github.io/TIPTour/ropes/). A three-hole Brackenwood Amateur Open with live commentary, a score strip and actual featured shots on the preserved TIP Rhythm engine. Two original parkland holes join The Oak Bend; Atlantic Head and Redstone receive visual refinements in independent practice. The previous career, saves and previews are untouched. [Release notes and verification](docs/v0.5b-inside-the-ropes.md).
