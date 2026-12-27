@@ -28,6 +28,8 @@ jobs:
         run: npm run test:timing-playtest
       - name: TIP Rhythm shot-specific timing and contact playtest
         run: npm run test:rhythm-playtest
+      - name: Inside the Ropes seeded tournament parity and balance
+        run: npm run test:ropes-playtest
       - name: Checkout exact TIPWars baseline (read-only)
         uses: actions/checkout@v4
         with:
@@ -183,10 +185,35 @@ jobs:
         with:
           name: golfer-world-${{ matrix.engine }}-${{ github.run_attempt }}
           path: browser-evidence/
+  ropes:
+    name: Inside the Ropes journey (${{ matrix.engine }})
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts playwright@1.55.0
+      - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
+      - name: Live commentary, real releases, layouts and save preservation
+        run: npm run test:ropes-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inside-the-ropes-${{ matrix.engine }}-${{ github.run_attempt }}
+          path: browser-evidence/
   deploy:
     name: TIPTour independent Pages preview
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [verify, browser, arena, career-loop, golfer-world]
+    needs: [verify, browser, arena, career-loop, golfer-world, ropes]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

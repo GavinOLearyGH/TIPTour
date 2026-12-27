@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.5B: Inside the Ropes
+
+[Play Inside the Ropes](https://gavinolearygh.github.io/TIPTour/ropes/). A three-hole Brackenwood Amateur Open with live commentary, a score strip and actual featured shots on the preserved TIP Rhythm engine. Two original parkland holes join The Oak Bend; Atlantic Head and Redstone receive visual refinements in independent practice. The previous career, saves and previews are untouched. [Release notes and verification](docs/v0.5b-inside-the-ropes.md).
+
 ## V0.5A.2: The TIP Rhythm
 
 [Play the independent TIP Rhythm preview](https://gavinolearygh.github.io/TIPTour/rhythm/). Verified TIPDaily cosine sweep, grab-start timing, lie-specific rhythms, wider development separation, a fixed gold zone, original course illustrations and TIP flag/symbol identity. No career or save changes. See [release evidence](docs/v0.5a.2-tip-rhythm.md).
