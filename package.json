@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.5.0-alpha.8",
+  "version": "0.6.0-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -40,6 +40,7 @@
     "test:development-browser": "node scripts/development-browser-test.mjs",
     "test:balance-browser": "node scripts/balance-browser-test.mjs",
     "test:balance-playtest": "node scripts/balance-playtest.mjs",
-    "test:broadcast-browser": "node scripts/broadcast-browser-test.mjs"
+    "test:broadcast-browser": "node scripts/broadcast-browser-test.mjs",
+    "test:regional-browser": "node scripts/regional-browser-test.mjs"
   }
 }

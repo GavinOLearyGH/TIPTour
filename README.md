@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6A: Beyond Brackenwood
+
+[Play the Regional Series preview](https://gavinolearygh.github.io/TIPTour/regional/). A twelve-event Regional Series across Brackenwood, Atlantic Head and Fernridge with twelve distinct career holes. The accepted V0.5F gameplay, training, awards and prior saves are unchanged. [Architecture and verification](docs/v0.6a-beyond-brackenwood.md).
+
 ## V0.5F: Live Tournament
 
 [Play the live tournament preview](https://gavinolearygh.github.io/TIPTour/broadcast/). Independent rival score reveals and more responsive moments, faster training with the same swing, and direct Next Ball execution. The eight-event career, scoring, training trade-offs and previous previews remain intact. [Architecture and verification](docs/v0.5f-live-tournament.md).

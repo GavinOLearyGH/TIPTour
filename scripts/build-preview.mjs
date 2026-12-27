@@ -6,6 +6,7 @@ const engine='vendor/tipwars-engine-0.1.0';
 const core='vendor/tipcore-0.7.0/golf-symbols/1.0.0';
 const design='vendor/tipcore-design-1.1.0';
 export const previewFiles=Object.freeze([
+  ...["index.html","style.css","app.mjs","model.mjs","storage.mjs","world.mjs","course.mjs","director.mjs","journal.mjs","scene.mjs","play.html","play.mjs","training.html","training.mjs","training.css"].map(f=>"regional/"+f),
   ...["index.html","style.css","app.mjs","model.mjs","storage.mjs","facilities.mjs","director.mjs","play.html","play.mjs","training.html","training.mjs","training.css"].map(f=>"broadcast/"+f),
   ...["index.html","style.css","app.mjs","model.mjs","storage.mjs","facilities.mjs","director.mjs","play.html","play.mjs","training.html","training.mjs","training.css"].map(f=>"balance/"+f),
   ...["index.html","style.css","app.mjs","model.mjs","storage.mjs","facilities.mjs","play.html","play.mjs","training.html","training.mjs","training.css"].map(f=>"development/"+f),
