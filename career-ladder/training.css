@@ -1,0 +1,3 @@
+@import url("../season-rhythm/training.css");
+.result [data-action="next"],.result [data-action="finish"]{touch-action:manipulation;position:relative;pointer-events:auto}
+.result [data-action="next"]:active,.result [data-action="finish"]:active{transform:none}

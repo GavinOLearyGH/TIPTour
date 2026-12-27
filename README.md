@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6B: The Career Ladder
+
+[Play The Career Ladder](https://gavinolearygh.github.io/TIPTour/career-ladder/). Earn Elite Amateur qualification through the Regional Series, compete against a stronger original fictional field on twelve existing-course routes, and choose your next season. The Sweet Spot swing, Tournament Director, previous previews and saves remain intact. [Release notes and 25-season balance evidence](docs/v0.6b-career-ladder.md).
+
 ## V0.6A.4: The Sweet Spot
 
 [Play The Sweet Spot](https://gavinolearygh.github.io/TIPTour/sweet-spot/). Narrower, earned strike windows for practice and competition, unchanged sweep speeds and course library, and a single native Return to commentary activation. Explicitly continue your existing golfer; the previous career and active strike rules are preserved. [Release notes and verification](docs/v0.6a4-sweet-spot.md).

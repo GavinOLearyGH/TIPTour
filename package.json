@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.6.4-alpha.1",
+  "version": "0.6.5-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -47,6 +47,8 @@
     "test:season-rhythm-browser": "node scripts/season-rhythm-browser-test.mjs",
     "test:season-rhythm-playtest": "node scripts/season-rhythm-playtest.mjs",
     "test:sweet-spot-browser": "node scripts/sweet-spot-browser-test.mjs",
-    "test:sweet-spot-playtest": "node scripts/sweet-spot-playtest.mjs"
+    "test:sweet-spot-playtest": "node scripts/sweet-spot-playtest.mjs",
+    "test:career-ladder-playtest": "node scripts/career-ladder-playtest.mjs",
+    "test:career-ladder-browser": "node scripts/career-ladder-browser-test.mjs"
   }
 }

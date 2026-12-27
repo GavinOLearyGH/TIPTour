@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {readFile,mkdtemp,mkdir,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,extname} from 'node:path';
+import {buildPreview} from './build-preview.mjs';
+import * as m from '../career-ladder/model.mjs';
+import * as d from '../career-ladder/director.mjs';
+import * as old from '../sweet-spot/model.mjs';
+import {ELITE_FIELD} from '../career-ladder/world.mjs';
+const require=createRequire(import.meta.url),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER||'chromium',site=await mkdtemp(join(tmpdir(),'tiptour-ladder-'));
+buildPreview(site);
+const mime={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.png':'image/png','.webp':'image/webp'};
+const server=createServer(async(req,res)=>{try{let p=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(p.endsWith('/'))p+='index.html';const body=await readFile(join(site,p));res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream'});res.end(body)}catch{res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port+'/career-ladder/';
+let browser;
+const action=r=>r.phase==='opportunity'?['release',0]:r.phase==='settled'?'resume':r.phase==='between'?'next':'advance';
+function finish(c){let r=m.currentRound(c),actions=[];while(r.phase!=='finished'){const a=action(r);actions.push(a);r=d.applyAction(r,a);assert.ok(actions.length<=200)}return m.recordRound({...c,round:{...c.round,actions}})}
+function season(c){for(let i=0;i<m.calendarFor(c).length;i++){if(m.available(c,'rest'))c=m.recover(c);c=m.returnHome(finish(m.beginEvent(c)))}return c}
+try{
+ const opts={headless:true};if(process.env.BROWSER_EXECUTABLE)opts.executablePath=process.env.BROWSER_EXECUTABLE;
+ browser=await pw[engine].launch(opts);
+ const ctx=await browser.newContext({viewport:{width:390,height:650},hasTouch:true,isMobile:true,reducedMotion:'reduce',deviceScaleFactor:1}),page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));await mkdir('browser-evidence',{recursive:true});
+ const act=id=>page.locator('[data-action="'+id+'"]'),read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),m.SAVE_KEY),seed=async c=>{await page.evaluate(({k,v})=>localStorage.setItem(k,v),{k:m.SAVE_KEY,v:JSON.stringify(c)});await page.reload()};
+ await page.goto(url);
+ const prior=old.createGolfer('Gav','ladder-test'),raw=JSON.stringify(prior);
+ await page.evaluate(({k,v})=>{localStorage.setItem(k,v);localStorage.setItem('unrelated','keep')},{k:old.SAVE_KEY,v:raw});
+ await page.reload();await act('import').tap();assert.deepEqual(await read(),m.migrate(prior));
+ await act('go:career').tap();await act('go:journey').tap();
+ assert.match(await page.locator('.journey-list').innerText(),/Elite Amateur Series/);assert.match(await page.locator('.journey-list').innerText(),/Development Tour/);
+ const club=season(m.createGolfer('Gav','ladder-test'));assert.equal(m.nextInvitation(club),'regional');
+ await seed(club);await act('season:regional').tap();const regional=await read();assert.equal(regional.tier,'regional');assert.equal(m.calendarFor(regional).length,12);
+ await act('go:tour').tap();assert.match(await page.locator('.qualification').innerText(),/Top two overall/);
+ const complete=season(regional);assert.equal(m.nextInvitation(complete),'elite');
+ await seed(complete);assert.match(await page.locator('#main').innerText(),/Elite Amateur Series/);
+ await page.screenshot({path:'browser-evidence/'+engine+'-ladder-invitation.png'});
+ await act('season:elite').tap();const elite=await read();assert.equal(elite.tier,'elite');
+ assert.equal(elite.credits,complete.credits);assert.equal(elite.season,complete.season+1);assert.deepEqual(elite.results,complete.results);
+ await act('go:event').tap();assert.match(await page.locator('#main').innerText(),/Glenmere Elite Invitational/);
+ await act('play-event').tap();await page.waitForURL(/play.html/);
+ await act('pace').tap();await act('control').waitFor({timeout:25000});await act('control').tap();
+ const live=m.currentRound(await read()),spec=d.careerPrepare(live.course[live.index],live.hole,live.profile);
+ assert.equal(Number(await page.locator('#timing').getAttribute('data-gold')),spec.zones.gold);
+ const box=await page.locator('#timing').boundingBox();assert.ok(box.y>=0&&box.y+box.height<=650);
+ const pad=page.locator('#pull');await pad.focus();await page.keyboard.down('Space');await page.keyboard.up('Space');await page.locator('#outcome').waitFor();
+ const settled=await read();assert.equal(m.currentRound(settled).phase,'settled');await page.reload();
+ await act('broadcast').tap();await page.locator('.commentary').waitFor({timeout:2000});
+ const r=m.currentRound(await read());assert.notEqual(r.phase,'settled');assert.deepEqual(r.field.map(f=>f.name),ELITE_FIELD);await page.screenshot({path:'browser-evidence/'+engine+'-ladder-elite-round.png'});
+ const state=await read();assert.ok(state.round.actions.includes('resume'));
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),old.SAVE_KEY),raw);assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated')),'keep');
+ assert.deepEqual(errors,[]);
+ console.log('Career ladder: explicit copy, qualification, progression, Elite field, swing, one-tap return, persistence and source isolation passed.');
+}finally{await browser?.close();await new Promise(r=>server.close(r));await rm(site,{recursive:true,force:true})}
