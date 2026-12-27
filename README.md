@@ -18,6 +18,8 @@ Career preview (unchanged): https://gavinolearygh.github.io/TIPTour/
 
 **V0.2E — The Shot Theatre:** [independent mobile-first preview](https://gavinolearygh.github.io/TIPTour/theatre/). Restored live broadcast score strip, shot-specific camera framing, actual flight tracking, landing close-ups and outcome-driven feedback. V0.2D controls and V0.2C tournament engine are reused unchanged. See [design and verification](docs/v0.2e-shot-theatre.md).
 
+**V0.2F — The Golfing Moment:** [independent golfing-moment preview](https://gavinolearygh.github.io/TIPTour/moment/). Your Moment follows the commentary, with real perspective-based tee, approach, short-game and putting environments, and player-owned putt start line and pace. Full swings and all simulation rules remain unchanged. See [design and verification](docs/v0.2f-golfing-moment.md).
+
 ## Architecture and verification
 
 - Original TIPWars V0.26.3: [pinned source](https://github.com/GavinOLearyGH/TIPWars/tree/bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a).
@@ -56,6 +58,8 @@ npm run test:arena-browser
 BROWSER=webkit npm run test:arena-browser
 npm run test:theatre-browser
 BROWSER=webkit npm run test:theatre-browser
+npm run test:moment-browser
+BROWSER=webkit npm run test:moment-browser
 
 # Additional verification with independent pinned source checkouts:
 git clone https://github.com/GavinOLearyGH/TIPWars.git .reference/TIPWars
@@ -78,4 +82,5 @@ The [public engine boundary](src/engine.mjs) exposes the unchanged engine. Caree
 - V0.2C — The Moment of Impact (independent variable-power / impact mechanics and contextual commentary)
 - V0.2D — The Shot Arena (continuous familiar swing, automatically prepared shots, fixed mobile viewport)
 - V0.2E — The Shot Theatre (broadcast score strip, moving shot camera, outcome feedback)
+- V0.2F — The Golfing Moment (reusable perspective stage, inline intervention, manual putting line and pace)
 - Next: evaluate human playtests and refine the tournament rhythm before career development.
