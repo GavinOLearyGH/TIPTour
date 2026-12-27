@@ -14,6 +14,8 @@ Career preview (unchanged): https://gavinolearygh.github.io/TIPTour/
 
 **V0.2C — The Moment of Impact:** [independent shot and commentary preview](https://gavinolearygh.github.io/TIPTour/impact/). True variable shot power, a single impact sweep, shot-specific rhythm, visible carry and roll, and commentary driven by the evolving round. All earlier previews and saved careers remain unchanged. See [design and verification](docs/v0.2c-moment-of-impact.md).
 
+**V0.2D — The Shot Arena:** [independent mobile-first preview](https://gavinolearygh.github.io/TIPTour/arena/). Familiar TIPDaily continuous pull/release timing, automatically prepared shots, pace-only putting, a bounded visual-viewport arena and compact result/continue dock. The V0.2C tournament model and every previous preview remain read-only. See [design and verification](docs/v0.2d-shot-arena.md).
+
 ## Architecture and verification
 
 - Original TIPWars V0.26.3: [pinned source](https://github.com/GavinOLearyGH/TIPWars/tree/bf6f552d6d4ed3c7dcf5ac8093a2eac9f178741a).
@@ -47,6 +49,9 @@ BROWSER=webkit npm run test:tournament-browser
 npm run test:impact-playtest
 npm run test:impact-browser
 BROWSER=webkit npm run test:impact-browser
+npm run test:arena-playtest
+npm run test:arena-browser
+BROWSER=webkit npm run test:arena-browser
 
 # Additional verification with independent pinned source checkouts:
 git clone https://github.com/GavinOLearyGH/TIPWars.git .reference/TIPWars
@@ -67,4 +72,5 @@ The [public engine boundary](src/engine.mjs) exposes the unchanged engine. Caree
 - V0.2A — The Playable Golfer (independent prototype, A/B playtest)
 - V0.2B — The Tournament Experience (nine-hole commentary and variable opportunities, matched-seed control comparison)
 - V0.2C — The Moment of Impact (independent variable-power / impact mechanics and contextual commentary)
+- V0.2D — The Shot Arena (continuous familiar swing, automatically prepared shots, fixed mobile viewport)
 - Next: evaluate human playtests and refine the tournament rhythm before career development.
