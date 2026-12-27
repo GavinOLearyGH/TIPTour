@@ -364,10 +364,35 @@ jobs:
         with:
           name: course-collection-${{ matrix.engine }}-${{ github.run_attempt }}
           path: browser-evidence/
+  tournament-director:
+    name: Tournament Director journey (${{ matrix.engine }})
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts playwright@1.55.0
+      - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
+      - name: Context-aware moments, legacy round replay, training, and live commentary
+        run: npm run test:tournament-director-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tournament-director-${{ matrix.engine }}-${{ github.run_attempt }}
+          path: browser-evidence/
   deploy:
     name: TIPTour independent Pages preview
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [verify, browser, arena, career-loop, golfer-world, ropes, connection, development, balance, broadcast, regional, collection]
+    needs: [verify, browser, arena, career-loop, golfer-world, ropes, connection, development, balance, broadcast, regional, collection, tournament-director]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

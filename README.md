@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6A.2: The Tournament Director
+
+[Play the Tournament Director preview](https://gavinolearygh.github.io/TIPTour/tournament-director/). A context-driven broadcast selects meaningful opportunities from revealed leaderboards, live shot situations and actual competition stakes, with the original TIP timing, course collection, training and career rules intact. [Architecture and verification](docs/v0.6a2-tournament-director.md).
+
 ## V0.6A.1: The Course Collection
 
 [Play the eight-venue career preview](https://gavinolearygh.github.io/TIPTour/collection/). Eight distinct club-season venues, 27 playable career holes and a twelve-event regional circuit with at most two visits per venue. Explicitly copy your previous career; completed and active events are preserved while future slots receive the new venue calendar. [Architecture and verification](docs/v0.6a1-course-collection.md).

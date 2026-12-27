@@ -1,0 +1,4 @@
+/* A subtle accent marks player-controlled outcomes without disrupting the
+   accepted single-screen broadcast and shot arena. */
+.broadcast .news.your-shot{border-left:3px solid #d4b879;padding-left:6px;color:#f1e3b9}
+.broadcast .news.your-shot>span:first-child{color:#d4b879}
