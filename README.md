@@ -1,4 +1,10 @@
-# TIPTour — The Tour Career
+# TIPTour
+
+## Current preview — V0.4A: The Golfer’s World
+
+[Open the career-world preview](https://gavinolearygh.github.io/TIPTour/golfer/).
+Career-first foundation with My Golfer, development, recovery, bag, team, tour and career. Training and tournaments are explicitly simulated until the familiar TIP swing is re-established. See [V0.4A release notes](docs/v0.4a-golfer-world.md).
+ — The Tour Career
 
 **V0.1C.1 — The First Tee** · The Irish Par · TIPGames — Play the Game
 

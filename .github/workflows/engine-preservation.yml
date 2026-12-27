@@ -20,6 +20,8 @@ jobs:
         run: npm run test:arena-playtest
       - name: Career Loop 288-season deterministic playtest
         run: npm run test:career-playtest
+      - name: Golfer World multi-season career playtest
+        run: npm run test:golfer-playtest
       - name: Checkout exact TIPWars baseline (read-only)
         uses: actions/checkout@v4
         with:
@@ -138,10 +140,35 @@ jobs:
         with:
           name: career-loop-${{ matrix.engine }}-${{ github.run_attempt }}
           path: browser-evidence/
+  golfer-world:
+    name: Golfer World journey (${{ matrix.engine }})
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts playwright@1.55.0
+      - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
+      - name: Golfer world, decisions, two seasons, persistence and layout
+        run: npm run test:golfer-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: golfer-world-${{ matrix.engine }}-${{ github.run_attempt }}
+          path: browser-evidence/
   deploy:
     name: TIPTour independent Pages preview
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [verify, browser, arena, career-loop]
+    needs: [verify, browser, arena, career-loop, golfer-world]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

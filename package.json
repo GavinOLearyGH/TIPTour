@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.3.0-alpha.1",
+  "version": "0.4.0-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,6 +24,8 @@
     "test:theatre-browser": "node scripts/theatre-browser-test.mjs",
     "test:arena-playtest": "node scripts/arena-playtest.mjs",
     "test:career-playtest": "node scripts/career-playtest.mjs",
-    "test:career-browser": "node scripts/career-browser-test.mjs"
+    "test:career-browser": "node scripts/career-browser-test.mjs",
+    "test:golfer-browser": "node scripts/golfer-browser-test.mjs",
+    "test:golfer-playtest": "node scripts/golfer-playtest.mjs"
   }
 }
