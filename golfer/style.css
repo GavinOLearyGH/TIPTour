@@ -39,3 +39,12 @@ main[data-screen="train"],main[data-screen="recovery"],main[data-screen="bag"],m
 @media(max-width:350px){.section-head h1{font-size:1.5rem}.section-head .back{font-size:.75rem}.compact-row .row-body b{font-size:.80rem}.compact-row .row-body small{font-size:.68rem}.skill-value{font-size:.77rem}.compact-row .row-action{min-width:59px;padding-inline:7px}.gear-action{min-width:70px}.level-chip{width:65px}.level-chip strong{font-size:.75rem}}
 @media(max-height:600px) and (orientation:portrait){.home{gap:6px}.identity h1{font-size:1.45rem}.identity .eyebrow{font-size:.65rem}.home .stat{min-height:49px;padding:4px 6px}.home .stat strong{font-size:1.35rem}.home .event-info{padding:8px;gap:3px}.home .event-info h2{font-size:1.18rem;max-width:100%}.home .event-info .primary{min-height:44px;margin-top:2px}.destinations{gap:5px}.tile{min-height:49px;padding:6px}.tile small{font-size:.65rem}.home .level-chip{padding:5px}.home .stat:first-child>strong::after{font-size:.58rem}}
 main[data-screen="event"],main[data-screen="career"]{gap:8px}.compact-event .event-info{min-height:100px;justify-content:center}.compact-event .event-info h2{font-size:1.35rem}.compact-event .event-info p{font-size:.82rem}.compact-event .event-info p.eyebrow{font-size:.69rem}.result{padding:12px;gap:8px}.result h1{font-size:1.65rem}.result p{font-size:.85rem}.result .stat{min-height:58px}
+
+/* V0.4C. Keep the career's primary actions above the fold. Future stages
+   are clearly marked; additional records are disclosed only on demand. */
+main[data-screen="journey"],main[data-screen="opportunities"]{gap:8px}
+.ambition{border-color:#716543;background:#313c2d}.ambition h2{color:var(--gold)}
+.stage{font-size:.74rem;color:var(--muted);font-weight:700;white-space:nowrap}.stage.current{color:var(--gold)}
+.journey-list .compact-row{min-height:49px}.offer .action-row button{min-height:44px;font-size:.84rem;padding:7px}
+@media(max-height:600px) and (orientation:portrait){main[data-screen="journey"],main[data-screen="opportunities"],main[data-screen="career"]{gap:5px}.journey-list .compact-row{min-height:44px}.offer{gap:5px;padding:8px}.offer p{font-size:.75rem}}
+.tile.has-offer{border-color:#a59161}.tile.has-offer small{color:var(--gold)}

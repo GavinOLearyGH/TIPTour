@@ -31,3 +31,26 @@ for(const policy of policies){
  if(policy==='balanced')assert.ok(stats.lastAbility>stats.firstAbility);
 }
 console.log('PASS: '+(policies.length*seeds*seasons)+' seasons / '+(policies.length*seeds*seasons*8)+' simulated tournaments; legal resources, persistent progress and season continuity.');
+let visits=0,declines=0,challenges=0,successful=0,net=0;
+for(const policy of ['accept','decline']){
+ for(let seed=0;seed<6;seed++){
+  let c=m.createGolfer('Living career tester','living-'+seed);
+  for(let y=0;y<4;y++){
+   for(let e=0;e<8;e++){
+    if(m.available(c,'rest'))c=m.recover(c);
+    for(const offer of m.offers(c)){
+     if(policy==='accept'&&!offer.available)continue;
+     const old=c;c=m.decideOpportunity(c,offer.id,policy==='accept');
+     assert.equal(c.event,old.event);assert.deepEqual(c.results,old.results);
+     if(policy==='decline'){declines++;assert.equal(c.credits,old.credits)}
+     else if(offer.kind==='invite'){visits++;net+=c.credits-old.credits}
+    }
+    c=m.simulate(c);if(c.result.opportunity){challenges++;successful+=c.result.opportunity.success?1:0;}
+    assert.equal(c.results.length,y*8+e+1);assert.ok(c.energy>=15&&c.credits>=0);c=m.returnHome(decode(JSON.stringify(c)));
+   }
+   assert.equal(c.phase,'season');c=m.nextSeason(c,c.seasons.at(-1).promoted?'regional':c.tier);
+  }
+ }
+}
+assert.ok(visits>0&&declines>0&&challenges===6&&successful>0);
+console.log('PASS: 48 additional opportunity seasons / 384 scheduled events; '+visits+' optional invitation rounds, '+declines+' declined offers, '+successful+'/'+challenges+' successful challenges, '+net+' net invitation credits.');

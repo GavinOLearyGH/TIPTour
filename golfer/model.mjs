@@ -1,10 +1,10 @@
-// V0.4B development loop. No changes to playable shot implementation.
+// V0.4C living career. No changes to playable shot implementation.
 import {CALENDAR,eventAt} from '../career/calendar.mjs';
 import * as round from '../career/round.mjs';
 import {botPlan,seedValue} from '../impact/shots.mjs';
 import {standings,records} from '../career/model.mjs';
 export {CALENDAR,standings,records};
-export const VERSION='0.4B.0', SAVE_KEY='tiptour.golfer.v4a';
+export const VERSION='0.4C.0', SAVE_KEY='tiptour.golfer.v4a';
 export const SKILLS=[
  {id:'drive',name:'Long game',place:'Driving range',detail:'Build reliable distance off the tee.',symbol:'tee'},
  {id:'approach',name:'Approach play',place:'Approach area',detail:'Improve distance control and accuracy.',symbol:'green'},
@@ -31,7 +31,7 @@ const clamp=(n,min,max)=>Math.min(max,Math.max(min,n)),r2=n=>Math.round(n*100)/1
 export function createGolfer(name,seed){
  name=String(name).trim();
  if(!name||name.length>24||typeof seed!=='string'||!seed||seed.length>64)throw Error('Enter a golfer name (1–24 characters).');
- return {version:VERSION,name,seed,phase:'home',season:1,event:0,tier:'local',skills:{...starting},energy:85,credits:200,reputation:0,coach:0,bag:{driver:0,irons:0,wedges:0,putter:0},period:{sessions:[],recovered:false},results:[],seasons:[],result:null,news:'Welcome to Brackenwood. Your first club competition is on the calendar.'};
+ return {version:VERSION,name,seed,phase:'home',season:1,event:0,tier:'local',skills:{...starting},energy:85,credits:200,reputation:0,coach:0,bag:{driver:0,irons:0,wedges:0,putter:0},period:{sessions:[],recovered:false},results:[],seasons:[],opportunities:[],result:null,news:'Welcome to Brackenwood. Your first club competition is on the calendar.'};
 }
 export const ability=c=>Math.round(SKILLS.reduce((n,k)=>n+c.skills[k.id],0)/SKILLS.length);
 export const activeEvent=c=>eventAt(c.event,c.tier);
@@ -73,10 +73,8 @@ export function buy(c,id){
 }
 const points=[100,75,60,48,38,30,24,18],credits=[75,52,40,30,25,20,16,12];
 function award(rows,row,table){const tied=rows.filter(r=>r.place===row.place).length;return Math.floor(table.slice(row.place-1,row.place-1+tied).reduce((n,v)=>n+v,0)/tied)}
-export function simulate(c){
- if(c.phase!=='home')throw Error('Review your result first.');
- const event=activeEvent(c),seed=c.seed+'|world|s'+c.season+'|e'+c.event+'|'+c.tier;
- let r=round.newTournament({seed,profile:profile(c),event,tier:c.tier});
+function simulatedRound(c,event,tier,seed){
+ let r=round.newTournament({seed,profile:profile(c),event,tier});
  // Development-only simulation: opportunity strokes use the same automated
  // plan and deterministic timing model as the round's other automated strokes.
  // Do not claim these were human shots or replay the old drag gesture.
@@ -88,12 +86,71 @@ export function simulate(c){
   }else r=round.tick(r);
  }
  if(r.phase!=='finished')throw Error('Round did not finish.');
+ return r;
+}
+export function milestones(c){
+ const results=c.results,completed=c.opportunities??[];
+ return [
+  ['debut','First competition','Complete a scheduled event.',results.length>0],
+  ['top5','In contention','Finish in the top five.',results.some(r=>r.place<=5)],
+  ['podium','Among the leaders','Finish in the top three.',results.some(r=>r.place<=3)],
+  ['win','First victory','Win a scheduled tournament.',results.some(r=>r.place===1)],
+  ['season','Season complete','Finish an eight-event season.',c.seasons.length>0],
+  ['qualification','Regional qualification','Finish a club season top three or win twice.',c.seasons.some(s=>s.promoted)],
+  ['regional','Regional debut','Play a scheduled regional event.',results.some(r=>r.tier==='regional')],
+  ['challenge','Club challenge','Achieve your club challenge target.',completed.some(o=>o.kind==='challenge'&&o.status==='completed')],
+  ['invitation','Invitational debut','Play an optional invitational.',completed.some(o=>o.kind==='invite'&&o.status==='completed')]
+ ].map(([id,title,detail,achieved])=>({id,title,detail,achieved}));
+}
+export function ambition(c){
+ const ms=milestones(c);
+ return ms.slice(0,7).find(m=>!m.achieved)??{id:'regional-win',title:'Build your regional career',detail:'Keep competing and developing your golfer.',achieved:false};
+}
+export function journey(c){
+ const invited=c.seasons.some(s=>s.promoted);
+ return [
+  {title:'Club amateur',status:c.tier==='local'?'Current':'Completed',detail:'Your home club series'},
+  {title:'Regional amateur',status:c.tier==='regional'?'Current':invited?'Earned':'Next',detail:invited?'Invitation earned':'Top 3 in season or 2 wins'},
+  {title:'Elite amateur',status:'Future',detail:'Not yet playable'},
+  {title:'Development tour',status:'Future',detail:'Not yet playable'},
+  {title:'Tour professional',status:'Future',detail:'Not yet playable'}
+ ];
+}
+export const INVITE_COST=40,INVITE_ENERGY=12,CHALLENGE_REWARD=25;
+export function offers(c){
+ const records=c.opportunities??[],seasonResults=c.results.filter(r=>r.season===c.season),out=[];
+ if(c.results.length>0&&!records.some(o=>o.id==='club-challenge'))out.push({id:'club-challenge',kind:'challenge',title:'Club challenge',detail:'Finish top five in your next scheduled event.',cost:0,reward:CHALLENGE_REWARD,available:c.phase==='home'});
+ const id='invite-'+c.season;
+ if(seasonResults.length>=3&&seasonResults.some(r=>r.place<=5)&&!records.some(o=>o.id===id))out.push({id,kind:'invite',title:c.tier==='local'?'Regional Invitational':'Regional Elite Invitational',detail:'An extra nine-hole event against a stronger field.',cost:INVITE_COST,available:c.phase==='home'&&c.credits>=INVITE_COST&&c.energy>=INVITE_ENERGY+ENERGY_RESERVE});
+ return out;
+}
+export function decideOpportunity(c,id,accept){
+ const o=offers(c).find(x=>x.id===id);
+ if(c.phase!=='home'||!o||typeof accept!=='boolean'||accept&&!o.available)throw Error('This opportunity is not available.');
+ const entry={id,kind:o.kind,title:o.title,season:c.season,event:c.event,status:accept?'accepted':'declined'};
+ if(!accept)return {...c,opportunities:[...c.opportunities,entry],news:o.title+' declined. Your tour continues.'};
+ if(o.kind==='challenge')return {...c,opportunities:[...c.opportunities,entry],news:'Club challenge accepted. Finish top five next event for '+CHALLENGE_REWARD+' credits.'};
+ const e={...activeEvent(c),name:o.title,field:activeEvent(c).field+(c.tier==='regional'?4:0)};
+ const r=simulatedRound(c,e,'regional',c.seed+'|optional|'+id+'|'+c.tier);
+ const board=round.leaderboard(r),p=board.find(x=>x.id==='player'),prize=award(board,p,[130,105,90,75,65,45,30,20]);
+ const rep=p.place<=3?3:1;
+ Object.assign(entry,{status:'completed',place:p.place,tied:p.tied,score:p.relative,prize,cost:INVITE_COST,energy:INVITE_ENERGY,reputation:Math.min(100-c.reputation,rep)});
+ return {...c,opportunities:[...c.opportunities,entry],credits:c.credits-INVITE_COST+prize,energy:c.energy-INVITE_ENERGY,reputation:Math.min(100,c.reputation+rep),news:o.title+' complete. '+(p.tied?'T':'')+p.place+' · '+prize+' credits in prize money.'};
+}
+export function simulate(c){
+ if(c.phase!=='home')throw Error('Review your result first.');
+ const event=activeEvent(c),seed=c.seed+'|world|s'+c.season+'|e'+c.event+'|'+c.tier;
+ const r=simulatedRound(c,event,c.tier,seed);
  const board=round.leaderboard(r),p=board.find(x=>x.id==='player'),rep=p.place===1?5:p.place<=3?3:1;
  const result={id:c.season+'-'+c.event,season:c.season,index:c.event,event:event.name,tier:c.tier,place:p.place,tied:p.tied,score:p.relative,points:award(board,p,points),credits:award(board,p,credits),reputation:rep,board:board.map(row=>({...row,points:award(board,row,points)})),card:r.cards.map((h,i)=>({hole:i+1,par:r.course[i].par,strokes:h.strokes})),simulated:true};
+ const active=c.opportunities.find(o=>o.kind==='challenge'&&o.status==='accepted'&&o.season===c.season&&o.event===c.event);
+ const reward=active&&p.place<=5?CHALLENGE_REWARD:0;
+ const opportunities=active?c.opportunities.map(o=>o.id===active.id?{...o,status:reward?'completed':'failed',reward,place:p.place}:o):c.opportunities;
+ if(active)result.opportunity={id:active.id,title:active.title,reward,success:reward>0};
  const energy=clamp(c.energy-12,15,100),results=[...c.results,result];
  const level=careerLevel({...c,results}).level,oldLevel=careerLevel(c).level;
  const news=level>oldLevel?'Career level '+level+' reached.'+(level===3||level===5?' New equipment available!':' Keep building your career.'):p.place===1&&!c.results.some(r=>r.place===1)?'Your first victory! Brackenwood is celebrating.':p.place<=3&&!c.results.some(r=>r.place<=3)?'Your first top-three finish! Your club is taking notice.':p.place===1?'A first-class finish. Your club is celebrating.':p.place<=3?'A strong finish. Your coach is encouraged.':'Your latest card is recorded. Build consistency in training.';
- return {...c,phase:'result',result,results,credits:c.credits+result.credits,energy,reputation:Math.min(100,c.reputation+rep),news};
+ return {...c,phase:'result',result,results,opportunities,credits:c.credits+result.credits+reward,energy,reputation:Math.min(100,c.reputation+rep),news};
 }
 export function returnHome(c){
  if(c.phase!=='result')throw Error('No tournament result to review.');
