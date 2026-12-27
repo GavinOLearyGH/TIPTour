@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.5F: Live Tournament
+
+[Play the live tournament preview](https://gavinolearygh.github.io/TIPTour/broadcast/). Independent rival score reveals and more responsive moments, faster training with the same swing, and direct Next Ball execution. The eight-event career, scoring, training trade-offs and previous previews remain intact. [Architecture and verification](docs/v0.5f-live-tournament.md).
+
 ## V0.5E: Career Balance & Tournament Rhythm
 
 [Play the career balance preview](https://gavinolearygh.github.io/TIPTour/balance/). A season-wide consolidation curve, 36 approved practice-ball configurations and a context-sensitive Tournament Director preserve the familiar timing-only gameplay while changing preparation decisions and the rhythm of tournament moments. The existing eight-event schedule and courses remain intact; older saves are copied explicitly. [Architecture and verification](docs/v0.5e-career-balance.md).
