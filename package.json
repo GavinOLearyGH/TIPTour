@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.5.0-alpha.1",
+  "version": "0.5.0-alpha.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -28,6 +28,8 @@
     "test:golfer-browser": "node scripts/golfer-browser-test.mjs",
     "test:golfer-playtest": "node scripts/golfer-playtest.mjs",
     "test:playground-browser": "node scripts/playground-browser-test.mjs",
-    "test:playground-playtest": "node scripts/playground-playtest.mjs"
+    "test:playground-playtest": "node scripts/playground-playtest.mjs",
+    "test:timing-playtest": "node scripts/timing-playtest.mjs",
+    "test:timing-browser": "node scripts/timing-browser-test.mjs"
   }
 }

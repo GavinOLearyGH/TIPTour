@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.5A.1: The Art of Timing
+
+[Play the independent Art of Timing preview](https://gavinolearygh.github.io/TIPTour/timing/). Original illustrated overhead world, fixed gold zone, timing-only swing modal and selectable practice/competition/championship pressure. Compare club amateur, regional and tour professional. The V0.5A playground and V0.4D career remain unchanged. See [release notes](docs/v0.5a.1-art-of-timing.md).
+
 ## V0.5A: The Golf Playground
 
 [Play the independent overhead golf preview](https://gavinolearygh.github.io/TIPTour/playground/). Three original holes, shared playable overhead geometry, and a compact pull-back / timed-release overlay. Practice from the tee, approach, bunker or green. No career or save changes. See [V0.5A release notes](docs/v0.5a-golf-playground.md).

@@ -24,6 +24,8 @@ jobs:
         run: npm run test:golfer-playtest
       - name: Golf Playground deterministic shot playtest
         run: npm run test:playground-playtest
+      - name: Art of Timing profile and pressure playtest
+        run: npm run test:timing-playtest
       - name: Checkout exact TIPWars baseline (read-only)
         uses: actions/checkout@v4
         with:
@@ -164,6 +166,10 @@ jobs:
           BROWSER: ${{ matrix.engine }}
       - name: Golf Playground three holes, compact swing and unchanged saves
         run: npm run test:playground-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - name: Art of Timing fixed zone, pressure, touch and illustrated holes
+        run: npm run test:timing-browser
         env:
           BROWSER: ${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
