@@ -55,6 +55,35 @@ try{
  c=finish(m.beginEvent(c));await seed(c);assert.equal(await page.locator('.director-goal').count(),0);assert.equal(await page.locator('.press-interview').count(),0);await act('return').tap();c=await read();
  await act('go:news').tap();await page.locator('.press-season summary').first().tap();assert.match(await page.locator('.press-season').first().innerText(),/One tournament at a time/);await page.screenshot({path:'browser-evidence/'+engine+'-press-archive.png'});
  await act('go:dispatch').tap();assert.match(await page.locator('main h1').innerText(),/Private club updates/);await act('go:home').tap();
+ // The screenshot's long event name and real report must fit the iPhone-sized
+ // home viewport both with a club update and with the single tournament action.
+ await page.setViewportSize({width:402,height:710});
+ let compact=m.createGolfer('Gav','test');
+ for(let i=0;i<5;i++)compact=m.returnHome(finish(m.beginEvent(compact)));
+ assert.equal(m.activeEvent(compact).name,'Heather Ridge Challenge');
+ assert.ok(m.pendingDispatch(compact));assert.ok(m.latestArticle(compact));
+ const checkCompact=async()=>{
+  const card=page.locator('.home>.next-event'),title=card.locator('h2');
+  assert.equal(await title.innerText(),'Heather Ridge Challenge');
+  assert.equal(await card.locator('.venue-line').isVisible(),false);
+  const box=await card.boundingBox(),footer=await act('go:abilities').boundingBox();
+  assert.ok(box&&box.height<=145,JSON.stringify(box));
+  assert.ok(footer&&footer.y+footer.height<=710,JSON.stringify(footer));
+  assert.equal(await page.locator('.destinations button').count(),6);
+  for(const action of await card.locator('button').all()){
+   const b=await action.boundingBox();assert.ok(b&&b.height>=44&&b.y+b.height<=710,JSON.stringify(b));
+  }
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ };
+ await seed(compact);await checkCompact();assert.equal(await act('go:dispatch').count(),1);
+ await page.screenshot({path:'browser-evidence/'+engine+'-press-compact-update.png'});
+ while(m.pendingDispatch(compact))compact=m.reviewDispatch(compact,m.pendingDispatch(compact).id,'dismissed');
+ await seed(compact);await checkCompact();assert.equal(await act('go:dispatch').count(),0);
+ await page.screenshot({path:'browser-evidence/'+engine+'-press-compact-home.png'});
+ await act('go:event').tap();
+ assert.match(await page.locator('.compact-event .venue-line').innerText(),/Heather Ridge Golf Club/);
+ assert.equal(await page.locator('.compact-event .venue-line').isVisible(),true);
+ await page.setViewportSize({width:390,height:650});await seed(c);
  // The gold-only practice standard and familiar swing presentation are preserved.
  const practice=m.beginTraining(c,'practice','approach'),z=exercise(practice,0).spec.zones;
  await seed(m.trainingRelease(practice,(z.gold+z.green)/2));await page.locator('a[href="./training.html"]').tap();await page.waitForURL(/training.html/);

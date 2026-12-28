@@ -16,3 +16,17 @@
 .press-choices{display:grid;gap:6px}
 .press-choices button{text-align:left;min-height:44px}
 .result .director-goal{margin:8px 0}
+
+/* Compact My Golfer card: preserve news and navigation above the fold.
+   Full venue information remains on Tournament day and Tour. */
+@media(max-width:519px) and (orientation:portrait){
+  .home{gap:8px}
+  .home>.next-event .event-info{padding:8px 11px;gap:3px}
+  .home>.next-event .event-info .eyebrow{margin:0}
+  .home>.next-event .event-info h2{font-size:1.25rem;line-height:1.1;max-width:100%;overflow-wrap:anywhere}
+  .home>.next-event .event-info .venue-line{display:none}
+  .home>.next-event .event-info .primary{min-height:44px;margin-top:2px;padding-block:7px}
+  .home>.next-event .event-actions{margin-top:2px}
+  .home>.next-event .event-actions .primary{margin-top:0}
+  .home>.next-event:has(.event-map)::after{background:linear-gradient(90deg,#293e2d 35%,#293e2dea 55%,#293e2d80 82%,#293e2d55)}
+}
