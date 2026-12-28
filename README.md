@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6F.1: The Practice Standard
+
+[Play The Practice Standard](https://gavinolearygh.github.io/TIPTour/practice-standard/). Gold strikes alone earn playable practice/coaching development, with proportional gain for each gold ball. Green remains satisfactory golf, but earns no skill gain; zero golds means zero development. Existing swing, tournament, career director, and previous saves remain intact. [Release notes](docs/v0.6f1-practice-standard.md).
+
 ## V0.6F: The Career Director
 
 [Play The Career Director](https://gavinolearygh.github.io/TIPTour/career-director/). A career-specific journal, optional personal ambitions, factual recurring rivals and club/coach recognition. Gold marking for all personal commentary, preserving the five-entry feed, shot controls, training, calendar and scoring. Explicitly copy your existing golfer; no old save is changed. [Release notes](docs/v0.6f-career-director.md).

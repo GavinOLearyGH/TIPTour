@@ -6,6 +6,7 @@ const engine='vendor/tipwars-engine-0.1.0';
 const core='vendor/tipcore-0.7.0/golf-symbols/1.0.0';
 const design='vendor/tipcore-design-1.1.0';
 export const previewFiles=Object.freeze([
+  ...["activation.mjs", "app.mjs", "broadcast.css", "commentary.mjs", "director.mjs", "drills.mjs", "facilities.mjs", "index.html", "model.mjs", "play.html", "play.mjs", "precision.mjs", "storage.mjs", "stories.mjs", "style.css", "training.css", "training.html", "training.mjs", "world.mjs"].map(f=>"practice-standard/"+f),
   ...["activation.mjs", "app.mjs", "broadcast.css", "commentary.mjs", "director.mjs", "drills.mjs", "facilities.mjs", "index.html", "model.mjs", "play.html", "play.mjs", "precision.mjs", "storage.mjs", "stories.mjs", "style.css", "training.css", "training.html", "training.mjs", "world.mjs"].map(f=>"career-director/"+f),
   ...["activation.mjs", "app.mjs", "broadcast.css", "commentary.mjs", "director.mjs", "drills.mjs", "facilities.mjs", "index.html", "insights.mjs", "model.mjs", "play.html", "play.mjs", "precision.mjs", "storage.mjs", "style.css", "training.css", "training.html", "training.mjs", "world.mjs"].map(f=>"player-journey/"+f),
   ...["activation.mjs", "app.mjs", "broadcast.css", "commentary.mjs", "director.mjs", "drills.mjs", "facilities.mjs", "index.html", "model.mjs", "play.html", "play.mjs", "precision.mjs", "storage.mjs", "style.css", "training-director.mjs", "training.css", "training.html", "training.mjs", "world.mjs"].map(f=>"training-ground/"+f),
