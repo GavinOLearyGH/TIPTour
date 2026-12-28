@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.6.8-alpha.1",
+  "version": "0.6.9-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -55,6 +55,8 @@
     "test:training-ground-playtest": "node scripts/training-ground-playtest.mjs",
     "test:training-ground-browser": "node scripts/training-ground-browser-test.mjs",
     "test:player-journey-playtest": "node scripts/player-journey-playtest.mjs",
-    "test:player-journey-browser": "node scripts/player-journey-browser-test.mjs"
+    "test:player-journey-browser": "node scripts/player-journey-browser-test.mjs",
+    "test:career-director-playtest": "node scripts/career-director-playtest.mjs",
+    "test:career-director-browser": "node scripts/career-director-browser-test.mjs"
   }
 }

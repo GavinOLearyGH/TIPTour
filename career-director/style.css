@@ -1,0 +1,8 @@
+@import url("../player-journey/style.css");
+.director-goal{border-left:3px solid #d4b879;padding-left:10px}
+.director-goal small,.director-rival small{display:block;color:var(--muted,#bac6b8);font-size:.75rem}
+.director-goal .line{gap:8px}
+.director-goal .line b{font-size:.85rem}
+.director-goal .line strong{color:#d4b879;white-space:nowrap}
+.director-note{font-size:.8rem;margin:5px 0;color:#d6e4cd}
+.director-rival{border-left:3px solid #d4b879;padding-left:10px}

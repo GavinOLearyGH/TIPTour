@@ -1,0 +1,6 @@
+@import url("../player-journey/broadcast.css");
+/* Reserve an identical gutter for every row, so the gold stripe never moves
+   the labels. Keep the established semantic score, moment and field colors. */
+.broadcast .news{border-left:3px solid transparent;padding-left:6px}
+.broadcast .news.your-golfer{border-left-color:#d4b879}
+.broadcast .news.your-golfer>span:first-child{color:#d4b879}
