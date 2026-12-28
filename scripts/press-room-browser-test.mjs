@@ -161,12 +161,12 @@ try{
  await act('season:'+veteran.tier).tap();
  const returning=await read(),expected=rotating.nextSeason(veteran,veteran.tier);
  assert.deepEqual(returning,expected);assert.equal(returning.season,5);
- const event=rotating.activeEvent(returning);assert.ok(event.rotationVersion);
+ const rotatedEvent=rotating.activeEvent(returning);assert.ok(rotatedEvent.rotationVersion);
  await act('go:event').tap();const drawer=page.locator('details').filter({hasText:'Today’s holes'});
  await drawer.locator('summary').tap();assert.match(await drawer.innerText(),/3 of 9/);
- assert.deepEqual(await drawer.locator('.calendar-index').allTextContents(),event.holeIds.map(id=>String(courseNumber(event.location,id))));
- assert.deepEqual(await drawer.locator('canvas').evaluateAll(cv=>cv.map(x=>x.dataset.holeMap)),event.holeIds);
- for(const id of event.holeIds)assert.match(await drawer.innerText(),new RegExp(HOLE_LIBRARY[id].hole));
+ assert.deepEqual(await drawer.locator('.calendar-index').allTextContents(),rotatedEvent.holeIds.map(id=>String(courseNumber(rotatedEvent.location,id))));
+ assert.deepEqual(await drawer.locator('canvas').evaluateAll(cv=>cv.map(x=>x.dataset.holeMap)),rotatedEvent.holeIds);
+ for(const id of rotatedEvent.holeIds)assert.match(await drawer.innerText(),new RegExp(HOLE_LIBRARY[id].hole));
  await page.screenshot({path:'browser-evidence/'+engine+'-rotated-venue-route.png',fullPage:true});
  // Open a real triggered playable moment on an authored new hole. Reload
  // confirms the same route, hole, and swing state from storage.
