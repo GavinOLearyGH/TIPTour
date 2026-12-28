@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6G: The Press Room
+
+[Play The Press Room](https://gavinolearygh.github.io/TIPTour/press-room/). Relevant ambition progress only, TIPTour News as an in-world sporting publication, season-grouped archive and optional post-round interviews. Private club updates remain separate, with no new gameplay rewards or pressure modifiers. [Release notes](docs/v0.6g-press-room.md).
+
 ## V0.6F.1: The Practice Standard
 
 [Play The Practice Standard](https://gavinolearygh.github.io/TIPTour/practice-standard/). Gold strikes alone earn playable practice/coaching development, with proportional gain for each gold ball. Green remains satisfactory golf, but earns no skill gain; zero golds means zero development. Existing swing, tournament, career director, and previous saves remain intact. [Release notes](docs/v0.6f1-practice-standard.md).

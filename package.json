@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.6.10-alpha.1",
+  "version": "0.6.11-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -59,6 +59,8 @@
     "test:career-director-playtest": "node scripts/career-director-playtest.mjs",
     "test:career-director-browser": "node scripts/career-director-browser-test.mjs",
     "test:practice-standard-playtest": "node scripts/practice-standard-playtest.mjs",
-    "test:practice-standard-browser": "node scripts/practice-standard-browser-test.mjs"
+    "test:practice-standard-browser": "node scripts/practice-standard-browser-test.mjs",
+    "test:press-room-playtest": "node scripts/press-room-playtest.mjs",
+    "test:press-room-browser": "node scripts/press-room-browser-test.mjs"
   }
 }

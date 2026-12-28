@@ -1,0 +1,18 @@
+@import url('../career-director/style.css');
+/* Editorial card sits ahead of the dominant tournament action. One article,
+   no news carousel or additional destination tile. */
+.press-news{background:#252b28;border-color:#4a594c;gap:8px;padding:9px 11px}
+.press-news h2{color:var(--gold);letter-spacing:.035em}
+.press-headline{display:block;font-size:.87rem;line-height:1.25;overflow-wrap:anywhere;margin-bottom:2px}
+.press-news p{font-size:.76rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.press-news .journal-link{align-self:center}
+.press-article h2{font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere}
+.press-article p{overflow-wrap:anywhere}
+.press-article blockquote{margin:9px 0 0;border-left:3px solid var(--gold);padding-left:9px;font-size:.86rem;color:var(--muted)}
+.press-season,.ambition-season{border-top:1px solid var(--line);padding:7px 0}
+.press-season summary,.ambition-season summary{min-height:36px;cursor:pointer}
+.press-latest .press-article{border:0;padding:0}
+.press-interview p{margin:10px 0}
+.press-choices{display:grid;gap:6px}
+.press-choices button{text-align:left;min-height:44px}
+.result .director-goal{margin:8px 0}

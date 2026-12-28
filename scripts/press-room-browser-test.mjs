@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {readFile,mkdtemp,mkdir,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,extname} from 'node:path';
+import {buildPreview} from './build-preview.mjs';
+import * as m from '../press-room/model.mjs';
+import * as d from '../practice-standard/director.mjs';
+import * as prior from '../practice-standard/model.mjs';
+import {commentaryEntries,playerCommentary,commentaryLabel} from '../practice-standard/commentary.mjs';
+import {exercise,DRILLS} from '../practice-standard/drills.mjs';
+const require=createRequire(import.meta.url),pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),engine=process.env.BROWSER||'chromium',site=await mkdtemp(join(tmpdir(),'tiptour-ground-'));
+buildPreview(site);
+const mime={'.html':'text/html','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.png':'image/png','.webp':'image/webp'};
+const server=createServer(async(req,res)=>{try{let p=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(p.endsWith('/'))p+='index.html';const body=await readFile(join(site,p));res.writeHead(200,{'Content-Type':mime[extname(p)]||'application/octet-stream'});res.end(body)}catch{res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const url='http://127.0.0.1:'+server.address().port+'/press-room/';
+let browser;
+function laterMoment(c){
+ let r=m.currentRound(c),actions=[];
+ while(r.phase!=='finished'){
+  if(r.phase==='opportunity'&&commentaryEntries(r).length===5&&commentaryEntries(r).some(playerCommentary)&&commentaryEntries(r).some(e=>!playerCommentary(e)))return {...c,round:{...c.round,actions}};
+  const a=r.phase==='opportunity'?['release',0]:r.phase==='settled'?'resume':r.phase==='between'?'next':'advance';actions.push(a);r=d.applyAction(r,a);assert.ok(actions.length<=200);
+ }throw Error('No five-entry opportunity in selected seed');
+}
+function finish(c){
+ let r=m.currentRound(c),actions=[...c.round.actions];
+ while(r.phase!=='finished'){const a=r.phase==='opportunity'?['release',0]:r.phase==='settled'?'resume':r.phase==='between'?'next':'advance';actions.push(a);r=d.applyAction(r,a)}
+ return m.recordRound({...c,round:{...c.round,actions}});
+}
+try{
+ const opts={headless:true};if(process.env.BROWSER_EXECUTABLE)opts.executablePath=process.env.BROWSER_EXECUTABLE;
+ browser=await pw[engine].launch(opts);
+ const ctx=await browser.newContext({viewport:{width:390,height:650},hasTouch:true,isMobile:true,reducedMotion:'reduce',deviceScaleFactor:1}),page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));await mkdir('browser-evidence',{recursive:true});
+ const act=id=>page.locator('[data-action="'+id+'"]'),read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),m.SAVE_KEY),seed=async c=>{await page.evaluate(({k,v})=>localStorage.setItem(k,v),{k:m.SAVE_KEY,v:JSON.stringify(c)});await page.goto(url)};
+ const visible=async loc=>{const b=await loc.boundingBox();assert.ok(b&&b.y>=0&&b.y+b.height<=650,JSON.stringify(b))};
+ await page.goto(url);
+ const old=prior.createGolfer('Gav','test'),oldRaw=JSON.stringify(old);
+ await page.evaluate(({k,v})=>{localStorage.setItem(k,v);localStorage.setItem('unrelated','keep')},{k:prior.SAVE_KEY,v:oldRaw});
+ await page.reload();await act('import').tap();assert.deepEqual(await read(),m.migrate(old));
+ const stats=await page.locator('.home .stats').boundingBox(),news=await page.locator('.press-news').boundingBox(),event=await page.locator('.next-event').boundingBox();assert.ok(stats.y+stats.height<=news.y&&news.y+news.height<=event.y);
+ assert.equal(await page.locator('.destinations button').count(),6);await visible(act('go:event'));assert.match(await page.locator('.mast').innerText(),/V0.6G/);
+ await act('go:news').tap();assert.match(await page.locator('main').innerText(),/No reports yet/);await act('go:home').tap();
+ let c=finish(m.beginEvent(await read()));assert.equal(m.resultAmbition(c)?.status,'achieved');const interview=m.pendingInterview(c);assert.ok(interview);await seed(c);
+ assert.match(await page.locator('.director-goal').innerText(),/Achieved/);await page.locator('.press-interview summary').tap();
+ await act('interview:'+interview.id+':steady').tap();await page.reload();
+ assert.match(await page.locator('main').innerText(),/One tournament at a time/);assert.equal(m.latestArticle(await read()).quote,'One tournament at a time.');
+ await act('return').tap();c=await read();assert.equal(m.activeAmbition(c),null);
+ assert.match(await page.locator('.press-news').innerText(),new RegExp(m.latestArticle(c).headline));await visible(act('go:event'));await page.screenshot({path:'browser-evidence/'+engine+'-press-home.png'});
+ await act('go:news').tap();assert.match(await page.locator('.press-latest').innerText(),/One tournament at a time/);await page.screenshot({path:'browser-evidence/'+engine+'-press-article.png'});
+ await act('go:home').tap();await act('go:career').tap();assert.equal(await page.locator('.director-goal').count(),0);
+ await page.locator('details').filter({hasText:'Personal ambitions · 1 achieved'}).locator('summary').first().tap();await page.locator('.ambition-season summary').first().tap();assert.match(await page.locator('.ambition-season').first().innerText(),/Finding your feet/);
+ c=finish(m.beginEvent(c));await seed(c);assert.equal(await page.locator('.director-goal').count(),0);assert.equal(await page.locator('.press-interview').count(),0);await act('return').tap();c=await read();
+ await act('go:news').tap();await page.locator('.press-season summary').first().tap();assert.match(await page.locator('.press-season').first().innerText(),/One tournament at a time/);await page.screenshot({path:'browser-evidence/'+engine+'-press-archive.png'});
+ await act('go:dispatch').tap();assert.match(await page.locator('main h1').innerText(),/Private club updates/);await act('go:home').tap();
+ // The gold-only practice standard and familiar swing presentation are preserved.
+ const practice=m.beginTraining(c,'practice','approach'),z=exercise(practice,0).spec.zones;
+ await seed(m.trainingRelease(practice,(z.gold+z.green)/2));await page.locator('a[href="./training.html"]').tap();await page.waitForURL(/training.html/);
+ assert.match(await page.locator('#dock').innerText(),/Satisfactory · No development/);
+ assert.equal(await page.locator('#outcome').getAttribute('data-quality'),'green');
+ await act('next').tap();await page.locator('#timing').waitFor();assert.equal(m.trainingSummary(await read()).points,0);
+ // Real replay at a five-entry moment: verify personal gold bars and single return.
+ const active=laterMoment(m.beginEvent(m.createGolfer('Gav','test')));await seed(active);await page.locator('a[href="./play.html"]').tap();await page.waitForURL(/play.html/);
+ const entries=commentaryEntries(m.currentRound(active));assert.equal(await page.locator('.feed .news').count(),5);
+ assert.deepEqual(await page.locator('.feed .news').evaluateAll(rows=>rows.map(e=>e.classList.contains('your-golfer'))),entries.map(playerCommentary));
+ await act('control').tap();const live=m.currentRound(await read()),spec=d.careerPrepare(live.course[live.index],live.hole,live.profile);
+ assert.equal(Number(await page.locator('#timing').getAttribute('data-gold')),spec.zones.gold);
+ await page.locator('#pull').focus();await page.keyboard.down('Space');await page.keyboard.up('Space');await page.locator('#outcome').waitFor();
+ await page.reload();await act('broadcast').tap();await page.locator('.commentary').waitFor();assert.notEqual(m.currentRound(await read()).phase,'settled');
+ assert.equal(await page.evaluate(k=>localStorage.getItem(k),prior.SAVE_KEY),oldRaw);assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated')),'keep');assert.deepEqual(errors,[]);
+ console.log('Press Room: verified compact news position, actual report, optional interview and reload, ambition archive and stale-result removal, older articles, private notes, previous save copy, practice and five-line commentary, one-tap return.');
+}finally{await browser?.close();await new Promise(r=>server.close(r));await rm(site,{recursive:true,force:true})}
