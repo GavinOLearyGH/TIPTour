@@ -123,7 +123,7 @@ function result(){
  const x=c.result;
  const f=m.recentForm(c),last=f.recent.at(-1);
  const feedback=x.place===1?(x.tied?'A share of first place.':'Tournament winner!'):x.place<=3?'A strong result.':'Round complete.';
- return '<section class="panel result"><p class="eyebrow">'+esc(x.event)+' · Tournament result</p><h1>'+feedback+'</h1><div class="stats">'+stat('Finish',place(x))+stat('Score',score(x.score))+stat('Credits','+'+x.credits)+'</div><p>'+x.points+' pts · XP +'+m.rewardXP(x)+' · Reputation +'+x.reputation+'</p><p class="result-form">Form: '+esc(f.label)+' · Expected finish ~'+last.expected+'</p>'+(x.opportunity?'<p class="bonus">'+(x.opportunity.success?'Club challenge achieved · +'+x.opportunity.reward+' credits':'Club challenge missed · no bonus')+'</p>':'')+(c.news.startsWith('Career level ')?'<p class="result-form positive">'+esc(c.news)+'</p>':'')+performancePanel(x)+ambitionRow(m.resultAmbition(c))+button('return',c.event===eventLength()-1?'Review season':'Return to My Golfer','primary')+'</section>'+pressInterview()+performanceDetails(x)+'<section class="panel compact-table"><h2>Final leaderboard</h2><table><thead><tr><th>Pos.</th><th>Golfer</th><th>Score</th></tr></thead><tbody>'+x.board.map(r=>'<tr class="'+(r.id==='player'?'player':'')+'"><td>'+place(r)+'</td><td>'+esc(r.id==='player'?c.name:r.name)+'</td><td>'+score(r.relative)+'</td></tr>').join('')+'</tbody></table></section><details class="panel"><summary>Scorecard</summary>'+x.card.map(h=>'<div class="line row"><span>Hole '+h.hole+' · Par '+h.par+'</span><b>'+h.strokes+'</b></div>').join('')+'</details>';
+ return '<section class="panel result"><p class="eyebrow">'+esc(x.event)+' · Tournament result</p><h1>'+feedback+'</h1><div class="stats">'+stat('Finish',place(x))+stat('Score',score(x.score))+stat('Credits','+'+x.credits)+'</div><p>'+x.points+' pts · XP +'+m.rewardXP(x)+' · Reputation +'+x.reputation+'</p><p class="result-form">Form: '+esc(f.label)+' · Expected finish ~'+last.expected+'</p>'+(x.opportunity?'<p class="bonus">'+(x.opportunity.success?'Club challenge achieved · +'+x.opportunity.reward+' credits':'Club challenge missed · no bonus')+'</p>':'')+(c.news.startsWith('Career level ')?'<p class="result-form positive">'+esc(c.news)+'</p>':'')+performancePanel(x)+ambitionRow(m.resultAmbition(c))+resultActions()+'</section>'+interviewDialog()+performanceDetails(x)+'<section class="panel compact-table"><h2>Final leaderboard</h2><table><thead><tr><th>Pos.</th><th>Golfer</th><th>Score</th></tr></thead><tbody>'+x.board.map(r=>'<tr class="'+(r.id==='player'?'player':'')+'"><td>'+place(r)+'</td><td>'+esc(r.id==='player'?c.name:r.name)+'</td><td>'+score(r.relative)+'</td></tr>').join('')+'</tbody></table></section><details class="panel"><summary>Scorecard</summary>'+x.card.map(h=>'<div class="line row"><span>Hole '+h.hole+' · Par '+h.par+'</span><b>'+h.strokes+'</b></div>').join('')+'</details>';
 }
 function season(){
  const s=c.seasons.at(-1),invitation=m.nextInvitation(c),q=m.qualification(c),growth=m.seasonGrowth(c),personal=m.seasonStorySummary(c);
@@ -148,10 +148,18 @@ function news(){
  const rows=m.newsArchive(c),latest=rows[0],older=rows.slice(1);
  return sectionHead('TIPTour News')+(latest?'<section class="panel compact-next press-latest">'+article(latest)+'</section>':'<section class="panel compact-next"><h2>No reports yet</h2><p>Your first new tournament will make the news. Earlier results are in Career history.</p></section>')+(older.length?'<section class="panel compact-next"><h2>Archive</h2>'+[...new Set(older.map(a=>a.season))].map(season=>'<details class="press-season"><summary>Season '+season+' · '+older.filter(a=>a.season===season).length+' articles</summary>'+older.filter(a=>a.season===season).map(article).join('')+'</details>').join('')+'</section>':'')+button('go:dispatch','Private club updates','text-button');
 }
-function pressInterview(){
- const i=m.pendingInterview(c),a=m.latestArticle(c);
- if(!i)return a?.type==='result'&&a.ref===c.result?.id&&a.quote?'<section class="panel compact-next"><p class="eyebrow">TIPTour News · Interview</p><p>“'+esc(a.quote)+'”</p><small class="muted">Your comment is included in the report.</small></section>':'';
- return '<details class="panel compact-details press-interview"><summary>TIPTour News · Optional interview</summary><p>'+esc(i.question)+'</p><div class="press-choices">'+i.options.map(o=>button('interview:'+i.id+':'+o.id,o.text,'secondary')).join('')+button('interview:'+i.id+':declined','No comment','text-button')+'</div></details>';
+// An interview is a result action, not a statistics disclosure. Opening or
+// closing the transient dialog never alters the saved career.
+function resultActions(){
+ const i=m.pendingInterview(c),a=m.latestArticle(c),finale=c.event===eventLength()-1;
+ if(i)return '<div class="press-request"><span class="press-mic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></span><div><b>TIPTour News</b><p>The press would like your reaction.</p></div></div><div class="press-actions">'+button('interview-open','Interview','primary',false,'aria-haspopup="dialog" aria-controls="press-interview"')+button('return',finale?'Review season':'My Golfer →','secondary',false,finale?'':'aria-label="Return to My Golfer"')+'</div>';
+ const quote=a?.type==='result'&&a.ref===c.result?.id&&a.quote?'<div class="press-reply" role="status"><p class="eyebrow">TIPTour News · Interview</p><blockquote>“'+esc(a.quote)+'”</blockquote><small>Your comment is included in the report.</small></div>':'';
+ return quote+button('return',finale?'Review season':'Return to My Golfer','primary');
+}
+function interviewDialog(){
+ const i=m.pendingInterview(c);
+ if(!i)return '';
+ return '<dialog id="press-interview" class="press-interview" aria-labelledby="press-question" aria-describedby="press-event"><div class="press-dialog-head"><div><p class="eyebrow">TIPTour News · Interview</p><p id="press-event" class="muted">'+esc(c.result.event)+'</p></div>'+button('interview-close','×','press-close',false,'aria-label="Close interview" autofocus')+'</div><h2 id="press-question">'+esc(i.question)+'</h2><div class="press-choices">'+i.options.map(o=>button('interview:'+i.id+':'+o.id,o.text,'secondary')).join('')+button('interview:'+i.id+':declined','No comment','text-button')+'</div></dialog>';
 }
 function dispatch(){
  const d=m.pendingDispatch(c),history=m.journalHistory(c);
@@ -193,7 +201,19 @@ main.addEventListener('click',e=>{
   if(a==='dispatch-read'||a==='dispatch-dismiss'){const d=m.pendingDispatch(c);if(!d||d.id!==id)throw Error('This update is no longer available.');const next=m.reviewDispatch(c,id,a==='dispatch-read'?'read':'dismissed');screen=a==='dispatch-read'?d.route:'home';if(screen==='train'){trainingMode='practice';if(d.title==='A specialist development opportunity')screen='team'}update(next,true);return}
   if(a==='accept'||a==='decline'){b.disabled=true;update(m.decideOpportunity(c,id,a==='accept'),true);return}
   if(a==='play-event'){if(mode==='unavailable')throw Error('Enable local storage before entering a tournament.');b.disabled=true;screen='home';update(m.beginEvent(c),true);if(c.phase==='round')location.href='./play.html';return}
-  if(a==='interview'){update(m.answerInterview(c,id,choice));return}
+  if(a==='interview-open'){
+   const dialog=main.querySelector('#press-interview');
+   if(!m.pendingInterview(c)||!dialog||dialog.open)return;
+   dialog.addEventListener('close',()=>{if(dialog.isConnected)b.focus({preventScroll:true})},{once:true});
+   dialog.showModal();return;
+  }
+  if(a==='interview-close'){b.closest('dialog')?.close();return}
+  if(a==='interview'){
+   update(m.answerInterview(c,id,choice));
+   if(m.pendingInterview(c)){window.scrollTo(0,0);main.focus({preventScroll:true})}
+   else main.querySelector('[data-action="return"]')?.focus();
+   return;
+  }
   if(a==='return'){screen='home';update(m.returnHome(c),true);return}
   if(a==='season'){screen='home';update(m.nextSeason(c,id),true);return}
  }catch(err){error=err.message;render()}

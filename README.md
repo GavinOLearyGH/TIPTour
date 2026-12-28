@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6G.1: The Media Moment
+
+[Play The Media Moment](https://gavinolearygh.github.io/TIPTour/press-room/). Occasional post-round interviews now appear alongside the return action, with a compact accessible press dialog and an immediate quotation confirmation. Same Press Room save, news generation and competition rules. [Release notes](docs/v0.6g-press-room.md#v06g1--the-media-moment).
+
 ## V0.6G: The Press Room
 
 [Play The Press Room](https://gavinolearygh.github.io/TIPTour/press-room/). Relevant ambition progress only, TIPTour News as an in-world sporting publication, season-grouped archive and optional post-round interviews. Private club updates remain separate, with no new gameplay rewards or pressure modifiers. [Release notes](docs/v0.6g-press-room.md).

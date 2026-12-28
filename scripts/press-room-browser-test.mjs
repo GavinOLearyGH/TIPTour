@@ -24,9 +24,9 @@ function laterMoment(c){
   const a=r.phase==='opportunity'?['release',0]:r.phase==='settled'?'resume':r.phase==='between'?'next':'advance';actions.push(a);r=d.applyAction(r,a);assert.ok(actions.length<=200);
  }throw Error('No five-entry opportunity in selected seed');
 }
-function finish(c){
+function finish(c,impact=0){
  let r=m.currentRound(c),actions=[...c.round.actions];
- while(r.phase!=='finished'){const a=r.phase==='opportunity'?['release',0]:r.phase==='settled'?'resume':r.phase==='between'?'next':'advance';actions.push(a);r=d.applyAction(r,a)}
+ while(r.phase!=='finished'){const a=r.phase==='opportunity'?['release',impact]:r.phase==='settled'?'resume':r.phase==='between'?'next':'advance';actions.push(a);r=d.applyAction(r,a)}
  return m.recordRound({...c,round:{...c.round,actions}});
 }
 try{
@@ -41,18 +41,62 @@ try{
  await page.evaluate(({k,v})=>{localStorage.setItem(k,v);localStorage.setItem('unrelated','keep')},{k:prior.SAVE_KEY,v:oldRaw});
  await page.reload();await act('import').tap();assert.deepEqual(await read(),m.migrate(old));
  const stats=await page.locator('.home .stats').boundingBox(),news=await page.locator('.press-news').boundingBox(),event=await page.locator('.next-event').boundingBox();assert.ok(stats.y+stats.height<=news.y&&news.y+news.height<=event.y);
- assert.equal(await page.locator('.destinations button').count(),6);await visible(act('go:event'));assert.match(await page.locator('.mast').innerText(),/V0.6G/);
+ assert.equal(await page.locator('.destinations button').count(),6);await visible(act('go:event'));assert.match(await page.locator('.mast').innerText(),/V0\.6G\.1/);
  await act('go:news').tap();assert.match(await page.locator('main').innerText(),/No reports yet/);await act('go:home').tap();
  let c=finish(m.beginEvent(await read()));assert.equal(m.resultAmbition(c)?.status,'achieved');const interview=m.pendingInterview(c);assert.ok(interview);await seed(c);
- assert.match(await page.locator('.director-goal').innerText(),/Achieved/);await page.locator('.press-interview summary').tap();
- await act('interview:'+interview.id+':steady').tap();await page.reload();
- assert.match(await page.locator('main').innerText(),/One tournament at a time/);assert.equal(m.latestArticle(await read()).quote,'One tournament at a time.');
+ assert.match(await page.locator('.director-goal').innerText(),/Achieved/);
+ // A previously saved V0.6G result must expose both actions without migration.
+ const pending=c,dialog=page.locator('#press-interview');
+ assert.deepEqual(await read(),pending);
+ assert.match(await page.locator('.result .press-request').innerText(),/The press would like your reaction/);
+ assert.equal(await page.locator('.result .press-actions button').count(),2);
+ assert.equal(await act('interview-open').getAttribute('aria-haspopup'),'dialog');
+ assert.equal(await act('return').getAttribute('aria-label'),'Return to My Golfer');
+ assert.equal(await dialog.isVisible(),false);
+ await page.setViewportSize({width:402,height:710});
+ const offerBox=await act('interview-open').boundingBox(),returnBox=await act('return').boundingBox();
+ assert.ok(offerBox&&returnBox&&offerBox.y===returnBox.y&&offerBox.height>=44&&returnBox.height>=44&&offerBox.y+offerBox.height<=710,JSON.stringify({offerBox,returnBox}));
+ await page.screenshot({path:'browser-evidence/'+engine+'-media-request.png'});
+ await act('interview-open').tap();
+ assert.equal(await dialog.evaluate(e=>e.open&&e.matches(':modal')),true);
+ assert.equal(await dialog.locator('.press-choices .secondary').count(),3);
+ assert.equal(await dialog.locator('#press-question').innerText(),interview.question);
+ assert.deepEqual(await read(),pending);
+ await page.screenshot({path:'browser-evidence/'+engine+'-media-dialog.png'});
+ // Small phone: all response targets are visible and the overlay never covers
+ // or requires tapping the result screen behind it.
+ await page.setViewportSize({width:320,height:568});
+ const bounds=await dialog.boundingBox();
+ assert.ok(bounds&&bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=320&&bounds.y+bounds.height<=568,JSON.stringify(bounds));
+ for(const action of await dialog.locator('button').all()){
+  const b=await action.boundingBox();assert.ok(b&&b.height>=44&&b.y>=0&&b.y+b.height<=568,JSON.stringify(b));
+ }
+ assert.equal(await dialog.evaluate(e=>e.scrollHeight<=e.clientHeight+1),true);
+ await act('interview-close').tap();assert.equal(await dialog.isVisible(),false);
+ assert.deepEqual(await read(),pending);
+ await page.setViewportSize({width:390,height:650});await act('interview-open').tap();
+ await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);
+ assert.deepEqual(await read(),pending);
+ await page.reload();assert.equal(await act('interview-open').isVisible(),true);
+ // Skipping the press with the existing return action and explicitly declining
+ // are both valid; the result and career state must match the original model.
+ await act('return').tap();assert.deepEqual(await read(),m.returnHome(pending));
+ await seed(pending);await act('interview-open').tap();await act('interview:'+interview.id+':declined').tap();
+ assert.deepEqual(await read(),m.answerInterview(pending,interview.id,'declined'));
+ assert.equal(await act('interview-open').count(),0);assert.equal(await page.locator('.press-reply').count(),0);
+ assert.equal(await act('return').innerText(),'Return to My Golfer');
+ await seed(pending);await act('interview-open').tap();await act('interview:'+interview.id+':steady').tap();
+ assert.deepEqual(await read(),m.answerInterview(pending,interview.id,'steady'));
+ assert.equal(await page.locator('.result .press-reply').isVisible(),true);
+ assert.equal(await act('interview-open').count(),0);
+ assert.equal(await act('return').innerText(),'Return to My Golfer');await page.reload();
+ assert.match(await page.locator('.result .press-reply').innerText(),/One tournament at a time/);assert.equal(m.latestArticle(await read()).quote,'One tournament at a time.');
  await act('return').tap();c=await read();assert.equal(m.activeAmbition(c),null);
  assert.match(await page.locator('.press-news').innerText(),new RegExp(m.latestArticle(c).headline));await visible(act('go:event'));await page.screenshot({path:'browser-evidence/'+engine+'-press-home.png'});
  await act('go:news').tap();assert.match(await page.locator('.press-latest').innerText(),/One tournament at a time/);await page.screenshot({path:'browser-evidence/'+engine+'-press-article.png'});
  await act('go:home').tap();await act('go:career').tap();assert.equal(await page.locator('.director-goal').count(),0);
  await page.locator('details').filter({hasText:'Personal ambitions · 1 achieved'}).locator('summary').first().tap();await page.locator('.ambition-season summary').first().tap();assert.match(await page.locator('.ambition-season').first().innerText(),/Finding your feet/);
- c=finish(m.beginEvent(c));await seed(c);assert.equal(await page.locator('.director-goal').count(),0);assert.equal(await page.locator('.press-interview').count(),0);await act('return').tap();c=await read();
+ c=finish(m.beginEvent(c));await seed(c);assert.equal(await page.locator('.director-goal').count(),0);assert.equal(await page.locator('.press-interview').count(),0);assert.equal(await act('interview-open').count(),0);assert.equal(await act('return').innerText(),'Return to My Golfer');await act('return').tap();c=await read();
  await act('go:news').tap();await page.locator('.press-season summary').first().tap();assert.match(await page.locator('.press-season').first().innerText(),/One tournament at a time/);await page.screenshot({path:'browser-evidence/'+engine+'-press-archive.png'});
  await act('go:dispatch').tap();assert.match(await page.locator('main h1').innerText(),/Private club updates/);await act('go:home').tap();
  // The screenshot's long event name and real report must fit the iPhone-sized
@@ -84,6 +128,15 @@ try{
  assert.match(await page.locator('.compact-event .venue-line').innerText(),/Heather Ridge Golf Club/);
  assert.equal(await page.locator('.compact-event .venue-line').isVisible(),true);
  await page.setViewportSize({width:390,height:650});await seed(c);
+ // A genuine season finale with a pending press invitation retains the season
+ // review path and never changes promotion, standings or rewards.
+ let finale=m.createGolfer('Gav','media-finale-2');
+ for(let j=0;j<8;j++){finale=finish(m.beginEvent(finale),j===7?0:.99);if(j<7)finale=m.returnHome(finale)}
+ const fi=m.pendingInterview(finale);assert.ok(fi);assert.equal(finale.event,m.calendarFor(finale).length-1);
+ await seed(finale);assert.equal(await act('return').innerText(),'Review season');await act('interview-open').tap();
+ await act('interview:'+fi.id+':work').tap();assert.equal(await act('return').innerText(),'Review season');
+ await act('return').tap();assert.deepEqual(await read(),m.returnHome(m.answerInterview(finale,fi.id,'work')));
+ assert.match(await page.locator('main h1').innerText(),/Your next chapter/);await seed(c);
  // The gold-only practice standard and familiar swing presentation are preserved.
  const practice=m.beginTraining(c,'practice','approach'),z=exercise(practice,0).spec.zones;
  await seed(m.trainingRelease(practice,(z.gold+z.green)/2));await page.locator('a[href="./training.html"]').tap();await page.waitForURL(/training.html/);
@@ -99,5 +152,5 @@ try{
  await page.locator('#pull').focus();await page.keyboard.down('Space');await page.keyboard.up('Space');await page.locator('#outcome').waitFor();
  await page.reload();await act('broadcast').tap();await page.locator('.commentary').waitFor();assert.notEqual(m.currentRound(await read()).phase,'settled');
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),prior.SAVE_KEY),oldRaw);assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated')),'keep');assert.deepEqual(errors,[]);
- console.log('Press Room: verified compact news position, actual report, optional interview and reload, ambition archive and stale-result removal, older articles, private notes, previous save copy, practice and five-line commentary, one-tap return.');
+ console.log('Press Room: verified compact news position, actual report, visible media actions, accessible overlay, close/decline/skip, season finale and quote reload, ambition archive and stale-result removal, older articles, private notes, previous save copy, practice and five-line commentary, one-tap return.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));await rm(site,{recursive:true,force:true})}
