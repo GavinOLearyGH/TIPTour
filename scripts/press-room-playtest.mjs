@@ -5,9 +5,14 @@ import * as prior from '../practice-standard/model.mjs';
 import {project} from '../press-room/model.mjs';
 import {goalProgress,GOALS} from '../career-director/stories.mjs';
 import {captureRound,achieved} from '../player-journey/insights.mjs';
-import * as api from '../press-room/model.mjs';
+import * as legacy from '../press-room/model.mjs';
+import * as rotating from '../press-room/rotation-model.mjs';
+import {ROTATING_VENUES} from '../rotation/course.mjs';
+import {validRoute} from '../rotation/director.mjs';
+const rotate=process.env.COURSE_ROTATION==='1',api=rotate?rotating:legacy;
+const transitionProject=(next,action)=>{const p=project(next);if(!rotate||action!=='nextSeason')return p;const {rotation,...s}=p.schedules.at(-1);return {...p,schedules:[...p.schedules.slice(0,-1),s]}};
 const transitions=new Set(['beginTraining','cancelTraining','completeTraining','trainingRelease','reviewTraining','develop','recover','buy','startPlan','enhancedRecovery','beginEvent','roundAction','reviewDispatch','decideOpportunity','recordRound','returnHome','nextSeason']);
-const m=new Proxy({...api},{get(target,key){const fn=target[key];if(!transitions.has(key))return fn;return (c,...args)=>{const next=fn(c,...args);assert.deepEqual(project(next),prior[key](project(c),...args));return next}}});
+const m=new Proxy({...api},{get(target,key){const fn=target[key];if(!transitions.has(key))return fn;return (c,...args)=>{const next=fn(c,...args);assert.deepEqual(transitionProject(next,key),prior[key](project(c),...args));return next}}});
 import * as d from '../press-room/director.mjs';
 import * as s from '../press-room/storage.mjs';
 import {exercise, DRILLS} from '../practice-standard/facilities.mjs';
@@ -75,9 +80,19 @@ function career(seed,policy){
   }
   const rec=c.seasons.at(-1);if(rec.rank===1)summary.titles[c.tier]++;
   if([1,5,10,20,25,years].includes(season))summary.checkpoints[season]={tier:c.tier,age:m.age(c),ability:m.ability(c),credits:c.credits,rank:rec.rank,energy:c.energy,bag:Object.values(c.bag).reduce((a,b)=>a+b,0)};
-  const grow=m.seasonGrowth(c,season);assert.ok(grow);assert.equal(grow.endAbility,m.ability(c));assert.ok(grow.skills.every(s=>s.gain>=0));if(season<years){const t=m.nextInvitation(c)||c.tier,expected=prior.nextSeason(project(c),t);c=m.nextSeason(c,t);assert.deepEqual(project(c),expected);assert.equal(m.seasonGrowth(c).startAbility,grow.endAbility)}
+  const grow=m.seasonGrowth(c,season);assert.ok(grow);assert.equal(grow.endAbility,m.ability(c));assert.ok(grow.skills.every(s=>s.gain>=0));if(season<years){const t=m.nextInvitation(c)||c.tier,expected=prior.nextSeason(project(c),t);c=m.nextSeason(c,t);assert.deepEqual(transitionProject(c,'nextSeason'),expected);assert.equal(m.seasonGrowth(c).startAbility,grow.endAbility)}
  }
  summary.plans=c.life.plans.length;summary.planUses=c.life.plans.reduce((n,p)=>n+p.uses.length,0);summary.enhanced=c.life.recoveries.length;summary.lifeSpend=c.life.plans.reduce((n,p)=>n+p.cost,0)+c.life.recoveries.reduce((n,p)=>n+p.cost,0);summary.clubSupport=c.life.support.reduce((n,p)=>n+p.amount,0);summary.stories=c.dispatches.length;assert.equal(m.age(c),15+years);s.decode(JSON.stringify(c));assert.equal(c.seasons.length,years);assert.equal(c.results.length,summary.rounds);assert.equal(c.playerJourney.rounds.length,summary.rounds);assert.equal(c.playerJourney.seasons.length,years);assert.ok(c.credits>=0&&c.energy>=0&&Object.values(c.skills).every(x=>x<=90));
+ if(rotate){
+  for(const v of ROTATING_VENUES){
+   const routes=c.results.filter(r=>r.location===v).map(r=>r.card.map(h=>h.holeId));
+   assert.ok(routes.every(ids=>validRoute(v,ids)));
+   for(let i=2;i<routes.length;i+=3)assert.equal(new Set(routes.slice(i-2,i+1).flat()).size,9);
+   const unique=new Set(routes.map(ids=>ids.slice().sort().join('|'))).size;
+   if(years>=25)assert.ok(unique>=12);
+   summary[v]={visits:routes.length,holes:new Set(routes.flat()).size,uniqueRoutes:unique};
+  }
+ }
  const goals=m.ambitionHistory(c),stories=c.careerDirector.stories;
  const articles=m.newsArchive(c),interviews=articles.filter(a=>a.interview!==null).reverse();
  assert.equal(articles.filter(a=>a.type==='result').length,summary.rounds);

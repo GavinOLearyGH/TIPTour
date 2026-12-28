@@ -1,6 +1,6 @@
 {
   "name": "tiptour",
-  "version": "0.6.11-alpha.1",
+  "version": "0.6.12-alpha.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -61,6 +61,7 @@
     "test:practice-standard-playtest": "node scripts/practice-standard-playtest.mjs",
     "test:practice-standard-browser": "node scripts/practice-standard-browser-test.mjs",
     "test:press-room-playtest": "node scripts/press-room-playtest.mjs",
-    "test:press-room-browser": "node scripts/press-room-browser-test.mjs"
+    "test:press-room-browser": "node scripts/press-room-browser-test.mjs",
+    "test:course-rotation-playtest": "COURSE_ROTATION=1 node scripts/press-room-playtest.mjs"
   }
 }

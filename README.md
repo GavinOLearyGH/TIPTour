@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6H: The Course Rotation
+
+[Play The Course Rotation](https://gavinolearygh.github.io/TIPTour/press-room/). Two complete par-36 nines and a seeded three-hole Course Rotation Director. Existing careers keep their current season and rotate from the next season; saves, training, tournament play and media remain intact. [Release notes](docs/v0.6h-course-rotation.md).
+
 ## V0.6G.1: The Media Moment
 
 [Play The Media Moment](https://gavinolearygh.github.io/TIPTour/press-room/). Occasional post-round interviews now appear alongside the return action, with a compact accessible press dialog and an immediate quotation confirmation. Same Press Room save, news generation and competition rules. [Release notes](docs/v0.6g-press-room.md#v06g1--the-media-moment).

@@ -695,10 +695,20 @@ jobs:
         with:
           name: press-room-${{ matrix.engine }}-${{ github.run_attempt }}
           path: browser-evidence/
+  course-rotation-playtest:
+    name: Course Rotation 25-season lifecycle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:course-rotation-playtest
   deploy:
     name: TIPTour independent Pages preview
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [verify, browser, arena, career-loop, golfer-world, ropes, connection, development, balance, broadcast, regional, collection, tournament-director, season-rhythm, sweet-spot, sweet-spot-playtest, career-ladder, career-ladder-playtest, golfer-life, golfer-life-playtest, training-ground, training-ground-playtest, player-journey, player-journey-playtest, career-director, career-director-playtest, practice-standard, practice-standard-playtest, press-room, press-room-playtest]
+    needs: [verify, browser, arena, career-loop, golfer-world, ropes, connection, development, balance, broadcast, regional, collection, tournament-director, season-rhythm, sweet-spot, sweet-spot-playtest, career-ladder, career-ladder-playtest, golfer-life, golfer-life-playtest, training-ground, training-ground-playtest, player-journey, player-journey-playtest, career-director, career-director-playtest, practice-standard, practice-standard-playtest, press-room, press-room-playtest, course-rotation-playtest]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

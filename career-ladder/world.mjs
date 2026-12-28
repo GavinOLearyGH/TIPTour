@@ -1,5 +1,6 @@
 // New schedules only at season boundaries; earlier calendars remain byte-pinned.
 import * as prior from '../season-rhythm/world.mjs';
+import {applyRotation,validRoute,ROTATION_VERSION} from '../rotation/director.mjs';
 export * from '../season-rhythm/world.mjs';
 export const LADDER_WORLD='1.4.0';
 export const isLadder=v=>v===LADDER_WORLD;
@@ -29,17 +30,17 @@ export function schedule(version,tier){
  if(tier==='elite')return ELITE;
  throw Error('Unknown ladder tier');
 }
-export function resolveSchedule(s){if(!isLadder(s.worldVersion))return prior.resolveSchedule(s);if(s.prefix)throw Error('Unexpected ladder schedule prefix');return schedule(s.worldVersion,s.tier)}
+export function resolveSchedule(s){if(!isLadder(s.worldVersion))return prior.resolveSchedule(s);if(s.prefix)throw Error('Unexpected ladder schedule prefix');return applyRotation(s,schedule(s.worldVersion,s.tier))}
 export function seasonSchedule(c,season=c.season){const s=c.schedules.find(x=>x.season===season);if(!s)throw Error('Missing season schedule');return resolveSchedule(s)}
 export const calendarFor=c=>seasonSchedule(c);
 export function activeEvent(c){const e=calendarFor(c)[c.event];if(!e)throw Error('Unknown scheduled event');return e}
-export function eventForResult(r){const e=schedule(r.worldVersion,r.tier)[r.index];if(!e||e.id!==r.eventId)throw Error('Unknown recorded event');return e}
+export function eventForResult(r){const e=schedule(r.worldVersion,r.tier)[r.index];if(!e||e.id!==r.eventId)throw Error('Unknown recorded event');return prior.recordedRoute(e,r)}
 // The pinned director needs a canonical source route. Only the event metadata
 // and elite field strength differ; actual course, wind, shot and award code stays pinned.
 export function engineEvent(e){
  if(!isLadder(e.worldVersion))return e;
  const list=schedule(e.worldVersion,e.tier),i=list.findIndex(x=>x.id===e.id),canonical=list[i];
- if(!canonical||canonical.location!==e.location||canonical.holeIds.join()!==e.holeIds.join())throw Error('Invalid ladder route');
+ if(!canonical||canonical.location!==e.location||!(e.rotationVersion===ROTATION_VERSION?validRoute(e.location,e.holeIds):e.rotationVersion===undefined&&canonical.holeIds.join()===e.holeIds.join()))throw Error('Invalid ladder route');
  const original=prior.REGIONAL_CALENDAR[e.tier==='elite'?order[i]:i];
  return {...e,id:original.id,tier:'regional',worldVersion:prior.SEASON_WORLD};
 }

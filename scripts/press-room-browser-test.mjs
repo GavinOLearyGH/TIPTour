@@ -6,6 +6,8 @@ import {tmpdir} from 'node:os';
 import {join,extname} from 'node:path';
 import {buildPreview} from './build-preview.mjs';
 import * as m from '../press-room/model.mjs';
+import * as rotating from '../press-room/rotation-model.mjs';
+import {NEW_HOLES,courseNumber,HOLE_LIBRARY} from '../rotation/course.mjs';
 import * as d from '../practice-standard/director.mjs';
 import * as prior from '../practice-standard/model.mjs';
 import {commentaryEntries,playerCommentary,commentaryLabel} from '../practice-standard/commentary.mjs';
@@ -41,7 +43,7 @@ try{
  await page.evaluate(({k,v})=>{localStorage.setItem(k,v);localStorage.setItem('unrelated','keep')},{k:prior.SAVE_KEY,v:oldRaw});
  await page.reload();await act('import').tap();assert.deepEqual(await read(),m.migrate(old));
  const stats=await page.locator('.home .stats').boundingBox(),news=await page.locator('.press-news').boundingBox(),event=await page.locator('.next-event').boundingBox();assert.ok(stats.y+stats.height<=news.y&&news.y+news.height<=event.y);
- assert.equal(await page.locator('.destinations button').count(),6);await visible(act('go:event'));assert.match(await page.locator('.mast').innerText(),/V0\.6G\.1/);
+ assert.equal(await page.locator('.destinations button').count(),6);await visible(act('go:event'));assert.match(await page.locator('.mast').innerText(),/V0\.6H/);
  await act('go:news').tap();assert.match(await page.locator('main').innerText(),/No reports yet/);await act('go:home').tap();
  let c=finish(m.beginEvent(await read()));assert.equal(m.resultAmbition(c)?.status,'achieved');const interview=m.pendingInterview(c);assert.ok(interview);await seed(c);
  assert.match(await page.locator('.director-goal').innerText(),/Achieved/);
@@ -151,6 +153,36 @@ try{
  assert.equal(Number(await page.locator('#timing').getAttribute('data-gold')),spec.zones.gold);
  await page.locator('#pull').focus();await page.keyboard.down('Space');await page.keyboard.up('Space');await page.locator('#outcome').waitFor();
  await page.reload();await act('broadcast').tap();await page.locator('.commentary').waitFor();assert.notEqual(m.currentRound(await read()).phase,'settled');
+ // Same installed career: legacy season review remains intact, next season
+ // starts the pinned course rotation in-place, with the existing save key.
+ let veteran=m.createGolfer('Gav','rotation-browser');
+ for(let year=1;year<=4;year++){while(veteran.phase==='home')veteran=m.returnHome(finish(m.beginEvent(veteran)));if(year<4)veteran=m.nextSeason(veteran,veteran.tier)}
+ await seed(veteran);assert.deepEqual(await read(),veteran);
+ await act('season:'+veteran.tier).tap();
+ const returning=await read(),expected=rotating.nextSeason(veteran,veteran.tier);
+ assert.deepEqual(returning,expected);assert.equal(returning.season,5);
+ const event=rotating.activeEvent(returning);assert.ok(event.rotationVersion);
+ await act('go:event').tap();const drawer=page.locator('details').filter({hasText:'Today’s holes'});
+ await drawer.locator('summary').tap();assert.match(await drawer.innerText(),/3 of 9/);
+ assert.deepEqual(await drawer.locator('.calendar-index').allTextContents(),event.holeIds.map(id=>String(courseNumber(event.location,id))));
+ assert.deepEqual(await drawer.locator('canvas').evaluateAll(cv=>cv.map(x=>x.dataset.holeMap)),event.holeIds);
+ for(const id of event.holeIds)assert.match(await drawer.innerText(),new RegExp(HOLE_LIBRARY[id].hole));
+ await page.screenshot({path:'browser-evidence/'+engine+'-rotated-venue-route.png',fullPage:true});
+ // Open a real triggered playable moment on an authored new hole. Reload
+ // confirms the same route, hole, and swing state from storage.
+ let rotationActive=null;
+ for(let i=0;i<20&&!rotationActive;i++){
+  const start=rotating.beginEvent(rotating.createGolfer('Gav','new-course-browser-'+i));
+  let r=rotating.currentRound(start),actions=[];
+  while(r.phase!=='finished'){
+   if(r.phase==='opportunity'&&NEW_HOLES.some(h=>h.id===r.course[r.index].id)){rotationActive={...start,round:{...start.round,actions}};break}
+   const a=r.phase==='opportunity'?['release',0]:r.phase==='settled'?'resume':r.phase==='between'?'next':'advance';actions.push(a);r=d.applyAction(r,a);
+  }
+ }
+ assert.ok(rotationActive);await seed(rotationActive);await page.locator('a[href="./play.html"]').tap();await page.waitForURL(/play.html/);
+ await act('control').tap();await page.locator('#course').waitFor();
+ assert.deepEqual(await read(),rotationActive);await page.screenshot({path:'browser-evidence/'+engine+'-new-course-moment.png'});
+ await page.reload();assert.deepEqual(await read(),rotationActive);assert.ok(rotating.currentRound(await read()).course.some(h=>NEW_HOLES.some(n=>n.id===h.id)));
  assert.equal(await page.evaluate(k=>localStorage.getItem(k),prior.SAVE_KEY),oldRaw);assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated')),'keep');assert.deepEqual(errors,[]);
  console.log('Press Room: verified compact news position, actual report, visible media actions, accessible overlay, close/decline/skip, season finale and quote reload, ambition archive and stale-result removal, older articles, private notes, previous save copy, practice and five-line commentary, one-tap return.');
 }finally{await browser?.close();await new Promise(r=>server.close(r));await rm(site,{recursive:true,force:true})}

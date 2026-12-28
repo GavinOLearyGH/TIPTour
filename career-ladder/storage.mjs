@@ -1,5 +1,7 @@
 import {VERSION,SAVE_KEY,SKILLS,BAG,MAX_SESSIONS,INVITE_COST,INVITE_ENERGY,CHALLENGE_REWARD,currentRound,activeEvent,available,standings,migrate,FACILITIES} from './model.mjs';
-import {LEGACY_WORLD,REGIONAL_WORLD,HOLE_LIBRARY,schedule,resolveSchedule,COLLECTION_WORLD,BRIDGE_WORLD,SEASON_WORLD,isSeason,LADDER_WORLD,isLadder,ELITE_FIELD,playableTiers,calendarFor,seasonSchedule} from './world.mjs';
+import {HOLE_LIBRARY} from '../rotation/course.mjs';
+import {assertRotationHistory} from '../rotation/director.mjs';
+import {LEGACY_WORLD,REGIONAL_WORLD,schedule,resolveSchedule,COLLECTION_WORLD,BRIDGE_WORLD,SEASON_WORLD,isSeason,LADDER_WORLD,isLadder,ELITE_FIELD,playableTiers,calendarFor,seasonSchedule} from './world.mjs';
 import * as previous from '../sweet-spot/storage.mjs';
 import {STRIKE_VERSION} from './precision.mjs';
 import {tables,award,qualifies,outrightWins} from './scoring.mjs';
@@ -23,6 +25,10 @@ export function decode(raw){
  // Every past and current season is pinned to its real calendar. Validate
  // event identities, ordered cards and exact counts without padding old seasons.
  if(!Array.isArray(c.schedules)||c.schedules.length!==c.season||c.schedules.some((s,i)=>!s||s.season!==i+1||!playableTiers.includes(s.tier)||![LEGACY_WORLD,REGIONAL_WORLD,COLLECTION_WORLD,BRIDGE_WORLD,SEASON_WORLD,LADDER_WORLD].includes(s.worldVersion)||s.worldVersion===REGIONAL_WORLD&&s.tier!=='regional'||isLadder(s.worldVersion)&&s.tier==='local'||s.tier==='elite'&&!isLadder(s.worldVersion)||i===0&&s.tier!=='local'||i>0&&(playableTiers.indexOf(s.tier)<playableTiers.indexOf(c.schedules[i-1].tier)||playableTiers.indexOf(s.tier)>playableTiers.indexOf(c.schedules[i-1].tier)+1||isLadder(s.worldVersion)&&s.tier!==c.schedules[i-1].tier&&!c.seasons[i-1]?.promoted))||c.schedules.at(-1).tier!==c.tier||c.schedules.at(-1).worldVersion!==c.worldVersion)throw Error('Invalid season schedules');
+ if(c.schedules.some(s=>s.rotation!==undefined)){
+  if(c.schedules.some(s=>s.rotation!==undefined&&!isSeason(s.worldVersion)&&!isLadder(s.worldVersion)))throw Error('Rotation requires a modern season');
+  assertRotationHistory(c.seed,c.schedules,schedule,resolveSchedule);
+ }
  const calendar=calendarFor(c);if(c.event>=calendar.length)throw Error('Unknown active event');
  const n=c.schedules.slice(0,-1).reduce((sum,s)=>sum+resolveSchedule(s).length,0)+c.event+(['home','round','training'].includes(c.phase)?0:1);
  if(c.results.length!==n||c.seasons.length!==c.season-1+(c.phase==='season'?1:0)||c.phase==='result'&&JSON.stringify(c.result)!==JSON.stringify(c.results.at(-1))||c.phase!=='result'&&c.result!==null||c.phase==='season'&&c.event!==calendar.length-1)throw Error('Invalid career history');

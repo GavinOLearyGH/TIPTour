@@ -1,5 +1,7 @@
 // V0.6A.3 calendar: pin old schedules, introduce new data only at season boundaries.
 import * as old from '../collection/world.mjs';
+import {HOLE_LIBRARY as rotatedLibrary,locationById as rotatedLocation} from '../rotation/course.mjs';
+import {applyRotation,validRoute,ROTATION_VERSION} from '../rotation/director.mjs';
 import {ellipse,contour,lieAt,v,inside} from '../collection/course.mjs';
 export * from '../collection/world.mjs';
 export const SEASON_WORLD='1.3.0';
@@ -31,11 +33,17 @@ const REG=[
 export const CLUB_CALENDAR=Object.freeze(old.CLUB_CALENDAR.map(e=>Object.freeze({...e,worldVersion:SEASON_WORLD,holeIds:Object.freeze(MAP[e.location])})));
 export const REGIONAL_CALENDAR=Object.freeze(old.REGIONAL_CALENDAR.map((e,i)=>Object.freeze({...e,worldVersion:SEASON_WORLD,holeIds:Object.freeze(REG[i])})));
 export function schedule(version,tier){if(!isSeason(version))return old.schedule(version,tier);if(tier==='local')return CLUB_CALENDAR;if(tier==='regional')return REGIONAL_CALENDAR;throw Error('Unknown tier')}
-export function resolveSchedule(s){if(!isSeason(s.worldVersion))return old.resolveSchedule(s);if(s.prefix)throw Error('Unexpected schedule prefix');return schedule(s.worldVersion,s.tier)}
+export function resolveSchedule(s){if(!isSeason(s.worldVersion))return old.resolveSchedule(s);if(s.prefix)throw Error('Unexpected schedule prefix');return applyRotation(s,schedule(s.worldVersion,s.tier))}
 export function seasonSchedule(c,season=c.season){const s=c.schedules?.find(x=>x.season===season);if(!s)throw Error('Missing season schedule');return resolveSchedule(s)}
 export const calendarFor=c=>seasonSchedule(c);
 export function activeEvent(c){const e=calendarFor(c)[c.event];if(!e)throw Error('Unknown scheduled event');return e}
-export function eventForResult(r){const e=schedule(r.worldVersion,r.tier)[r.index];if(!e||e.id!==r.eventId)throw Error('Unknown event');return e}
+export function eventForResult(r){const e=schedule(r.worldVersion,r.tier)[r.index];if(!e||e.id!==r.eventId)throw Error('Unknown event');return recordedRoute(e,r)}
+// A card is already checked against its pinned season by storage. Preserve
+// its actual hole identities for downstream historical reporting.
+export function recordedRoute(e,r){
+ const ids=r.card?.map(h=>h.holeId);
+ return ids&&ids.join()!==e.holeIds.join()&&validRoute(e.location,ids)?{...e,holeIds:ids,rotationVersion:ROTATION_VERSION}:e;
+}
 // Specific hazards placed near long-shot landing areas, not on ideal targets.
 // Display and collision use the same geometry. No skill-independent penalty roll.
 const WATER={
@@ -59,11 +67,11 @@ const conditions={
 export const venueConditions=e=>isSeason(e.worldVersion)?conditions[e.location]:null;
 export function eventCourse(e,seed){
  if(!isSeason(e.worldVersion))return old.eventCourse(e,seed);
- const canonical=[...CLUB_CALENDAR,...REGIONAL_CALENDAR].find(x=>x.id===e.id),loc=old.locationById(e.location);
- if(!canonical||canonical.location!==e.location||!loc||canonical.holeIds.join()!==e.holeIds.join()||e.holeIds.some(id=>!loc.holes.includes(id)))throw Error('Invalid season course selection');
+ const canonical=[...CLUB_CALENDAR,...REGIONAL_CALENDAR].find(x=>x.id===e.id),rotated=e.rotationVersion===ROTATION_VERSION,loc=(rotated?rotatedLocation:old.locationById)(e.location);
+ if(!canonical||canonical.location!==e.location||!loc||e.rotationVersion!==undefined&&!rotated||!(rotated?validRoute(e.location,e.holeIds):canonical.holeIds.join()===e.holeIds.join())||e.holeIds.some(id=>!loc.holes.includes(id)))throw Error('Invalid season course selection');
  const context=conditions[e.location];
  return e.holeIds.map(id=>{
-  const h=old.HOLE_LIBRARY[id],angle=old.seedValue(seed,id,'pin')*2*Math.PI,radius=2+old.seedValue(seed,id,'radius')*5,candidate=v(h.pin.x+Math.cos(angle)*radius,h.pin.y+Math.sin(angle)*radius),pin=inside(candidate,h.green)?candidate:h.pin,theta=old.seedValue(seed,id,'wind')*2*Math.PI,mag=Math.hypot(h.wind.x,h.wind.y)*e.wind*context.wind;
+  const h=(rotated?rotatedLibrary:old.HOLE_LIBRARY)[id],angle=old.seedValue(seed,id,'pin')*2*Math.PI,radius=2+old.seedValue(seed,id,'radius')*5,candidate=v(h.pin.x+Math.cos(angle)*radius,h.pin.y+Math.sin(angle)*radius),pin=inside(candidate,h.green)?candidate:h.pin,theta=old.seedValue(seed,id,'wind')*2*Math.PI,mag=Math.hypot(h.wind.x,h.wind.y)*e.wind*context.wind;
   const waters=[...h.waters,...(WATER[id]??[]).map(a=>ellipse(...a,36)),...(id==='links-2'?[contour([[77,151],[49,158],[22,169],[4,183],[15,195],[43,206],[70,214],[99,203],[100,158]])]:[])],next={...h,pin,waters,wind:v(Math.cos(theta)*mag,Math.sin(theta)*mag),rhythmRate:context.rate};
   // Do not render trees on newly authored water.
   return {...next,trees:h.trees.filter(t=>lieAt(next,t)==='rough')};

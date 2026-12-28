@@ -5,6 +5,7 @@ import {distanceLabel,RHYTHMS,ZONES,PULL_ARM,armed,strikePosition} from '../rhyt
 import {renderGolfSymbol} from '../vendor/tipcore-0.7.0/golf-symbols/1.0.0/index.mjs';
 import {Scene} from '../ropes/scene.mjs';
 import * as career from './model.mjs';
+import {RELEASE_VERSION} from './rotation-model.mjs';
 import * as storage from './storage.mjs';
 import {exercise,outcome} from './facilities.mjs';
 
@@ -42,7 +43,7 @@ const symbolForLie=lie=>['tee','fairway','green','bunker','rough'].includes(lie)
 function info(){return '<section class="shot-info"><span class="lie-info"><span><b><span id="lie-symbol"></span>'+ (symbolForLie(spec.lie)?'':SURFACES[spec.lie]+' · ')+distanceLabel(c.training.skill==='drive'?spec.distance:spec.pinDistance,spec.putting)+'</b>'+spec.club.name+'</span></span><span><strong>'+pressureLabel()+'</strong><br>'+ (spec.putting?breakLabel():'Wind '+wind(hole))+'</span></section>'}
 function render(){
  cancelAnimationFrame(raf);raf=0;gesture=null;observer?.disconnect();modal=false;app.className='shell playing';
- app.innerHTML=header()+scoreStrip()+info()+'<main class="arena" aria-label="Overhead golf environment"><canvas id="course" role="img" aria-label="'+hole.name+' overhead hole"></canvas><div class="course-tools"><span class="view-label" id="view">'+viewLabel()+'</span><button class="map-button" data-action="map" aria-pressed="'+overview+'">Area map</button></div>'+(mode==='result'?result():moment())+'</main><footer class="foot-line"><span>TIPTour · V'+career.VERSION+'</span>'+'<span>Training</span>'+'</footer>';
+ app.innerHTML=header()+scoreStrip()+info()+'<main class="arena" aria-label="Overhead golf environment"><canvas id="course" role="img" aria-label="'+hole.name+' overhead hole"></canvas><div class="course-tools"><span class="view-label" id="view">'+viewLabel()+'</span><button class="map-button" data-action="map" aria-pressed="'+overview+'">Area map</button></div>'+(mode==='result'?result():moment())+'</main><footer class="foot-line"><span>TIPTour · V'+RELEASE_VERSION+'</span>'+'<span>Training</span>'+'</footer>';
  const symbol=symbolForLie(spec.lie);
  if(symbol){const mark=renderGolfSymbol(symbol);document.getElementById('lie-symbol').append(mark)}
  stage=app.querySelector('.arena');scene=new Scene(document.getElementById('course'));observer=new ResizeObserver(()=>draw());observer.observe(stage);draw();
