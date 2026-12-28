@@ -1,5 +1,9 @@
 # TIPTour — The Tour Career
 
+## V0.6E: The Player Journey
+
+[Play The Player Journey](https://gavinolearygh.github.io/TIPTour/player-journey/). Real tournament feedback, performance-led training recommendations, earned milestones and season development. The existing swing, career rules and course collection are unchanged. Copy your prior golfer explicitly. [Release notes](docs/v0.6e-player-journey.md).
+
 ## V0.6D: The Training Ground
 
 [Play The Training Ground](https://gavinolearygh.github.io/TIPTour/training-ground/). Twelve distinct playable drills and a seeded Training Director keep practice varied across a career. Three balls, nine points, the familiar TIP swing, and existing energy, development and tournament rules. Explicitly copy an existing career without altering the source save. [Release notes and 25-season evidence](docs/v0.6d-training-ground.md).

@@ -1,0 +1,19 @@
+@import url("../training-ground/style.css");
+.journey-focus small{display:block;color:var(--muted,#bac6b8);font-size:.68rem;margin-top:3px;line-height:1.2}
+.journey-focus b{flex-shrink:1}
+.journey-performance{display:grid;gap:5px;padding:9px 0;border-top:1px solid #465047;font-size:.85rem}
+.journey-performance h2,.season-development h2{font-size:1.12rem;margin:0 0 4px}
+.journey-performance .line{gap:8px}
+.journey-performance .line b{white-space:nowrap;color:#e8dab0}
+.journey-achievement{background:#294033;border:1px solid #506649;border-radius:9px;padding:9px 11px;color:#d8e6ce;font-size:.84rem}
+.journey-achievement small{display:block;color:#c7d7c1;margin-top:3px}
+.journey-achievement ul{padding-left:18px;margin:5px 0 0}
+.season-development .row{font-size:.85rem}
+.history-season{padding:5px 0;border-bottom:1px solid #455048}
+.history-season:last-child{border-bottom:0}
+.history-season small{font-size:.74rem}
+@media(max-height:650px){.journey-focus small{font-size:.63rem}.journey-performance{padding:5px 0;gap:3px}.journey-achievement{padding:6px 8px}}
+.journey-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.journey-table th,.journey-table td{padding:5px 2px;text-align:right;border-bottom:1px solid #48544a}
+.journey-table th:first-child,.journey-table td:first-child{text-align:left}
+.season-ability{font-size:.88rem;color:#d6e4cd}

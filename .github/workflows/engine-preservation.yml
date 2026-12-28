@@ -555,10 +555,45 @@ jobs:
         with:
           name: training-ground-${{ matrix.engine }}-${{ github.run_attempt }}
           path: browser-evidence/
+  player-journey-playtest:
+    name: Player Journey 25-season lifecycle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:player-journey-playtest
+  player-journey:
+    name: Player Journey journey (${{ matrix.engine }})
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts playwright@1.55.0
+      - run: node node_modules/playwright/cli.js install --with-deps ${{ matrix.engine }}
+      - name: Performance feedback, season growth, save copy and existing swing
+        run: npm run test:player-journey-browser
+        env:
+          BROWSER: ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: player-journey-${{ matrix.engine }}-${{ github.run_attempt }}
+          path: browser-evidence/
   deploy:
     name: TIPTour independent Pages preview
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [verify, browser, arena, career-loop, golfer-world, ropes, connection, development, balance, broadcast, regional, collection, tournament-director, season-rhythm, sweet-spot, sweet-spot-playtest, career-ladder, career-ladder-playtest, golfer-life, golfer-life-playtest, training-ground, training-ground-playtest]
+    needs: [verify, browser, arena, career-loop, golfer-world, ropes, connection, development, balance, broadcast, regional, collection, tournament-director, season-rhythm, sweet-spot, sweet-spot-playtest, career-ladder, career-ladder-playtest, golfer-life, golfer-life-playtest, training-ground, training-ground-playtest, player-journey, player-journey-playtest]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
